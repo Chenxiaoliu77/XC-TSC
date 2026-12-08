@@ -1,13 +1,20 @@
 <template>
   <header class="app-header">
     <div class="inner">
-      <h1 class="logo">提示词工坊</h1>
       <span class="spacer" />
-      <span class="model-tag">{{ modelLabel }}</span>
-      <button class="btn ghost sm" @click="store.openSettings()">模型设置</button>
+      <a class="brand" href="#" @click.prevent="store.tab = tabs.optimize">
+        <span class="brand-logo">✦</span>
+        <span class="brand-name">提示词工坊</span>
+      </a>
+      <span class="spacer" />
+      <div class="header-actions">
+        <button class="btn ghost sm" :class="{ on: store.tab === tabs.optimize }" @click="store.tab = tabs.optimize">提示词优化</button>
+        <button class="btn primary sm" @click="store.openSettings()">{{ store.demoMode ? "演示模式" : (store.activeModel ? store.activeModel.name : "模型设置") }}</button>
+      </div>
     </div>
-    <TabBar />
   </header>
+
+  <TabBar v-if="store.tab !== Tab.Optimize" />
 
   <main class="app-main">
     <OptimizeView v-show="store.tab === Tab.Optimize" />
@@ -40,7 +47,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { ref } from "vue";
 import { useAppStore } from "./stores/app";
 import TabBar from "./components/TabBar.vue";
 import OptimizeView from "./components/OptimizeView.vue";
@@ -57,18 +64,14 @@ const Tab = {
   Guide: "guide"
 } as const;
 
+const tabs = { optimize: "optimize" as const };
+
 const store = useAppStore();
 const pass = ref("");
 const inputHintUnlock = "输入保险库口令解锁";
 const inputHintCreate = "设置保险库口令（至少 6 位）";
 const btnUnlock = "解锁";
 const btnCreate = "创建保险库";
-
-const modelLabel = computed(() => {
-  if (store.demoMode) return "演示模式";
-  const m = store.activeModel;
-  return m ? m.name : "未配置模型";
-});
 
 async function enter() {
   try {
