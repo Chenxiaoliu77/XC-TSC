@@ -18,7 +18,6 @@
           <textarea
             v-model="store.input"
             class="ta"
-            rows="9"
             placeholder="请输入您需要优化的提示词内容..."
           ></textarea>
         </div>
@@ -183,12 +182,14 @@ function goIterate() {
 .badge { font-size: 12px; color: #16a34a; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: var(--radius-pill); padding: 2px 10px; }
 .select { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 6px 28px 6px 12px; font-size: 13px; color: var(--text-2); background: var(--card); appearance: none; background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2710%27 height=%276%27%3E%3Cpath d=%27M1 1l4 4 4-4%27 stroke=%27%2394a3b8%27 stroke-width=%271.5%27 fill=%27none%27/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; cursor: pointer; }
 .select:focus { outline: none; border-color: var(--primary); }
-.ta-frame { border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; }
+.ta-frame { border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; height: 280px; }
 .ta-frame:focus-within { border-color: var(--primary); }
-.ta { display: block; width: 100%; border: none; padding: 12px 14px; font-size: 14px; line-height: 1.6; resize: vertical; font-family: inherit; background: transparent; }
+.ta { display: block; width: 100%; height: 100%; border: none; padding: 12px 14px; font-size: 14px; line-height: 1.6; resize: none; font-family: inherit; background: transparent; }
 .ta:focus { outline: none; }
-.result-frame { border: 1px solid var(--border); border-radius: var(--radius-md); min-height: 240px; }
-.result { min-height: 240px; max-height: 420px; overflow-y: auto; white-space: pre-wrap; font-size: 14px; line-height: 1.7; padding: 12px 14px; color: var(--text-1); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+.result-frame { border: 1px solid var(--border); border-radius: var(--radius-md); height: 280px; overflow: hidden; }
+.result { height: 100%; overflow-y: auto; white-space: pre-wrap; font-size: 14px; line-height: 1.7; padding: 12px 14px; color: var(--text-1); }
+/* 有内容时左对齐自然排版，空态居中 */
+.result.empty { color: var(--text-3); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; height: 100%; }
 .result:not(.empty) { display: block; }
 .result.empty { color: var(--text-3); }
 .arrow { font-size: 26px; color: var(--text-3); }
