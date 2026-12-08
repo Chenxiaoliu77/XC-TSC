@@ -5,7 +5,7 @@
     <section class="block">
       <h3>1. 第一步：配置模型</h3>
       <p>点击右上角「模型设置」，选择服务商（DeepSeek / OpenAI / 智谱 / 硅基流动 / Moonshot 等），填入 Base URL、API Key 与模型 ID。</p>
-      <p class="tip">没有 Key？在设置中开启「演示模式」，无需任何密钥即可体验全部流程。</p>
+      <p class="tip">没有 Key？应用默认就是「无 AI 模型」状态，无需任何密钥即可体验全部流程。</p>
     </section>
 
     <section class="block">

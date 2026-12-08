@@ -45,12 +45,12 @@
             <span v-if="store.optimized" class="badge">已优化</span>
             <select
               class="select"
-              :value="store.activeModelId || (store.demoMode ? 'demo' : '')"
+              :value="store.activeModelId || (store.demoMode || !store.models.length ? 'demo' : '')"
               @change="pickModel($event)"
               aria-label="选择AI模型"
             >
               <option value="" disabled>选择AI模型</option>
-              <option v-if="store.demoMode" value="demo">演示模型</option>
+              <option value="demo">无 AI 模型（内置演示）</option>
               <option v-for="m in store.models" :key="m.id" :value="m.id">{{ m.name }}</option>
             </select>
           </div>

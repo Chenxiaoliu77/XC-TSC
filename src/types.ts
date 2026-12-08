@@ -42,7 +42,7 @@ export interface VaultData {
   version: 1;
   models: ModelConfig[];
   history: HistoryItem[];
-  /** 演示模式开关（可选字段：旧密文缺省视为 false，version 不升） */
+  /** 无 AI 模型（内置演示）开关（可选字段：旧密文缺省视为 false，version 不升） */
   demoMode?: boolean;
 }
 

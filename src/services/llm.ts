@@ -89,7 +89,7 @@ async function chatReal(model: ModelConfig, messages: ChatMessage[], options: Ch
   return full;
 }
 
-// 演示模式（F-04）：不发真实请求，按规则 systemPrompt 特征词路由到场景化模拟输出，分段吐出
+// 无 AI 模型内置演示（F-04）：不发真实请求，按规则 systemPrompt 特征词路由到场景化模拟输出，分段吐出
 function demoAnswerFor(messages: ChatMessage[]): string {
   const system = messages.find((m) => m.role === "system")?.content ?? "";
   // 迭代分支（迭代系统提示含「迭代优化专家」）

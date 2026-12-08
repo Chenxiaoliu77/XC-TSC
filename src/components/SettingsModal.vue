@@ -10,9 +10,9 @@
         <section class="demo-row">
           <label class="switch">
             <input type="checkbox" v-model="store.demoMode" />
-            <span>演示模式（无需 API Key）</span>
+            <span>无 AI 模型（默认，无需连接 AI）</span>
           </label>
-          <p class="hint">开启后使用内置演示模型模拟流式输出，用于体验流程。</p>
+          <p class="hint">默认状态。无需 API Key 与网络即可使用优化流程，输出为内置演示文案。</p>
         </section>
 
         <section class="section">

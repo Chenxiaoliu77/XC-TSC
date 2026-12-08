@@ -61,7 +61,7 @@ export const useAppStore = defineStore("app", {
       if (state.demoMode) {
         return {
           id: "demo",
-          name: "演示模型",
+          name: "无 AI 模型",
           baseURL: "",
           apiKey: "demo",
           modelId: "demo",
@@ -111,7 +111,7 @@ export const useAppStore = defineStore("app", {
     enterGuest() {
       this.guestMode = true;
       this.demoMode = true;
-      this.toast("info", "体验模式：演示模型 + 内存数据，不落库");
+      this.toast("info", "体验模式：无 AI 模型 + 内存数据，不落库");
     },
 
     exitGuest() {
@@ -205,9 +205,9 @@ export const useAppStore = defineStore("app", {
         this.demoMode = true;
         await this.persistSafe();
         useModel = this.activeModel;
-        this.toast("info", "未配置模型，已自动进入演示模式（可在右上角设置中配置）");
+        this.toast("info", "当前为无 AI 模型（默认状态），输出为内置演示文案；可随时在设置中配置模型");
       }
-      if (!useModel) return; // 理论不可达：演示模型兜底
+      if (!useModel) return; // 理论不可达：无 AI 模型兜底
       this.optimized = "";
       this.iterations = [];
       this.currentHistoryId = "";
@@ -270,7 +270,7 @@ export const useAppStore = defineStore("app", {
         return;
       }
       if (!model) {
-        this.toast("error", "请先配置模型或开启演示模式");
+        this.toast("error", "请先在设置中配置模型，或选择「无 AI 模型（内置演示）」");
         return;
       }
       this.phase = "iterating";
@@ -323,7 +323,7 @@ export const useAppStore = defineStore("app", {
         return;
       }
       if (!model) {
-        this.toast("error", "请先配置模型或开启演示模式");
+        this.toast("error", "请先在设置中配置模型，或选择「无 AI 模型（内置演示）」");
         return;
       }
       this.compareBusy = true;
