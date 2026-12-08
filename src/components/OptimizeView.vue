@@ -57,38 +57,40 @@
           <textarea
             v-model="store.optimized"
             class="ta"
-            :placeholder="placeholderText"
-            spellcheck="false"
+            placeholder="优化后的内容将在这里显示"
           ></textarea>
         </div>
         <div class="ops" v-if="store.optimized">
           <button class="btn ghost" :disabled="!store.optimized" @click="copyResult">复制结果</button>
           <button class="btn ghost" @click="store.openCompare()">对比测试</button>
         </div>
-        <!-- 迭代区：保留 F-02 全部能力 -->
-        <div class="iter" v-if="store.optimized">
-          <label class="iter-label">迭代需求</label>
-          <div class="ta-frame iter-frame">
-            <textarea
-              v-model="iterReq"
-              class="ta iter-ta"
-              placeholder="例如：再简洁一点 / 用 Markdown 列表输出 / 补充输出格式要求…"
-            ></textarea>
-          </div>
-          <div class="ops">
-            <button class="btn primary" :disabled="iterBusy" @click="goIterate">
-              {{ store.phase === "iterating" ? "迭代中…" : "✦ 迭代优化" }}
-            </button>
-            <span class="iter-count" v-if="store.iterations.length">已完成 {{ store.iterations.length }} 轮</span>
-          </div>
-          <ul class="iter-list" v-if="store.iterations.length">
-            <li v-for="(it, i) in store.iterations" :key="it.at">
-              <strong>第 {{ i + 1 }} 轮</strong>：{{ it.requirement }}
-            </li>
-          </ul>
-        </div>
       </section>
     </div>
+
+    <!-- 迭代需求（独立卡片，学习示例卡排版） -->
+    <section class="iter-card" v-if="store.optimized">
+      <div class="iter-head">
+        <span class="iter-title">✦ 迭代需求</span>
+        <span class="iter-count" v-if="store.iterations.length">已完成 {{ store.iterations.length }} 轮</span>
+      </div>
+      <div class="ta-frame iter-frame">
+        <textarea
+          v-model="iterReq"
+          class="ta iter-ta"
+          placeholder="例如：再简洁一点 / 用 Markdown 列表输出 / 补充输出格式要求…"
+        ></textarea>
+      </div>
+      <div class="ops">
+        <button class="btn primary" :disabled="iterBusy" @click="goIterate">
+          {{ store.phase === "iterating" ? "迭代中…" : "✦ 迭代优化" }}
+        </button>
+      </div>
+      <ul class="iter-list" v-if="store.iterations.length">
+        <li v-for="(it, i) in store.iterations" :key="it.at">
+          <strong>第 {{ i + 1 }} 轮</strong>：{{ it.requirement }}
+        </li>
+      </ul>
+    </section>
 
     <!-- 示例提示词 -->
     <section class="samples-card">
@@ -118,7 +120,6 @@ import { OPTIMIZE_RULES, SAMPLE_PROMPTS } from "../constants/templates";
 
 const store = useAppStore();
 const iterReq = ref("");
-const placeholderText = "优化后的内容将在这里显示";
 
 const FEATURES = [
   { icon: "✎", title: "语言规范化", desc: "将口语化表达转换为精确指令", bg: "linear-gradient(135deg, #6a8bff, #4f6ef7)" },
@@ -168,7 +169,7 @@ function goIterate() {
 .hero-note { margin: 0; font-size: 13px; color: var(--text-3); }
 
 /* 双栏 */
-.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; align-items: start; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; align-items: stretch; }
 @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
 .panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); }
 .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -193,10 +194,12 @@ function goIterate() {
 .iconbtn:disabled { opacity: 0.4; cursor: not-allowed; }
 .count { margin: 0; color: var(--text-3); font-size: 12px; }
 .err { margin: 0; color: #dc2626; font-size: 13px; background: #fef2f2; border-radius: var(--radius-md); padding: 8px 12px; }
-.iter { border-top: 1px dashed var(--border); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
-.iter-label { font-size: 13px; color: var(--text-2); }
-.iter-ta { height: 100%; }
+/* 迭代需求独立卡（学习示例卡排版） */
+.iter-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; margin-top: 16px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); display: flex; flex-direction: column; gap: 10px; }
+.iter-head { display: flex; align-items: center; justify-content: space-between; }
+.iter-title { font-size: 14px; font-weight: 600; color: var(--primary); }
 .iter-count { color: var(--text-3); font-size: 12px; }
+.iter-ta { height: 100%; }
 .iter-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .iter-list li { font-size: 12px; color: var(--text-2); }
 
