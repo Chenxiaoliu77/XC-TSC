@@ -1,15 +1,5 @@
 <template>
   <div class="page">
-    <!-- Hero 区 -->
-    <section class="hero">
-      <div class="hero-badge">✦</div>
-      <h1 class="hero-title"><span class="grad">提示词优化</span></h1>
-      <p class="hero-sub">让您的AI提示词更加专业、精准</p>
-      <p class="hero-note">精选模板库 + 智能优化工具，让AI更懂你的需求</p>
-    </section>
-
-    <!-- 页签（参考站顺序：hero 在上、页签在下） -->
-    <TabBar />
 
     <!-- 双栏工作区 -->
     <div class="cols">
@@ -29,20 +19,20 @@
             v-model="store.input"
             class="ta"
             rows="9"
-            placeholder="输入或粘贴你的原始提示词，也可以从模板库或示例载入…"
+            placeholder="请输入您需要优化的提示词内容..."
           ></textarea>
         </div>
         <div class="ops">
-          <button class="btn primary" :disabled="busy" @click="store.startOptimize()">
+          <button class="btn primary grad-btn" :disabled="busy" @click="store.startOptimize()">
             {{ store.phase === "streaming" ? "生成中…" : "✦ 开始优化" }}
           </button>
           <button v-if="busy" class="btn ghost" @click="store.stopStreaming()">停止</button>
-          <button class="btn ghost" @click="store.input = emptyText">清除</button>
+          <button class="btn ghost" @click="store.input = emptyText">↺ 清空</button>
           <span class="ops-end">
             <button class="iconbtn" title="复制输入" :disabled="!store.input" @click="copyInput">⧉</button>
           </span>
         </div>
-        <p class="count">字符数：{{ store.input.length }}</p>
+        <p class="count">字符数: {{ store.input.length }}</p>
         <p v-if="store.errorText" class="err">{{ store.errorText }}</p>
       </section>
 
@@ -128,7 +118,6 @@
 import { computed, ref } from "vue";
 import { useAppStore } from "../stores/app";
 import { OPTIMIZE_RULES, SAMPLE_PROMPTS } from "../constants/templates";
-import TabBar from "./TabBar.vue";
 
 const store = useAppStore();
 const iterReq = ref("");
@@ -178,10 +167,6 @@ function goIterate() {
 .page { padding: 8px 16px 32px; max-width: 1200px; margin: 0 auto; }
 
 /* hero */
-.hero { text-align: center; padding: 28px 0 8px; }
-.hero-badge { width: 52px; height: 52px; margin: 0 auto 12px; border-radius: 14px; background: linear-gradient(135deg, #6a8bff, #a05bf7); color: #fff; font-size: 26px; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(79, 110, 247, 0.35); }
-.hero-title { margin: 0; font-size: 34px; font-weight: 800; letter-spacing: 1px; }
-.grad { background: linear-gradient(90deg, #4f6ef7, #a05bf7); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .hero-sub { margin: 10px 0 4px; font-size: 16px; color: var(--text-1); }
 .hero-note { margin: 0; font-size: 13px; color: var(--text-3); }
 
@@ -208,6 +193,7 @@ function goIterate() {
 .result.empty { color: var(--text-3); }
 .arrow { font-size: 26px; color: var(--text-3); }
 .hint { font-size: 13px; }
+.grad-btn { background: linear-gradient(90deg, #7c5cf7, #a05bf7); }
 .ops { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .ops-end { margin-left: auto; }
 .iconbtn { appearance: none; border: none; background: transparent; font-size: 16px; color: var(--text-3); cursor: pointer; padding: 4px 6px; }

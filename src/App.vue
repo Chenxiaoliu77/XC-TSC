@@ -1,20 +1,18 @@
 <template>
   <header class="app-header">
     <div class="inner">
-      <span class="spacer" />
       <a class="brand" href="#" @click.prevent="store.tab = tabs.optimize">
-        <span class="brand-logo">✦</span>
         <span class="brand-name">提示词工坊</span>
       </a>
       <span class="spacer" />
       <div class="header-actions">
         <button class="btn ghost sm" :class="{ on: store.tab === tabs.optimize }" @click="store.tab = tabs.optimize">提示词优化</button>
-        <button class="btn primary sm" @click="store.openSettings()">{{ store.demoMode ? "演示模式" : (store.activeModel ? store.activeModel.name : "模型设置") }}</button>
+        <button class="btn primary sm" @click="store.openSettings()">{{ store.demoMode ? "演示模式" : (store.activeModel ? store.activeModel.name : "登录") }}</button>
       </div>
     </div>
   </header>
 
-  <TabBar v-if="store.tab !== Tab.Optimize" />
+  <TabBar />
 
   <main class="app-main">
     <OptimizeView v-show="store.tab === Tab.Optimize" />

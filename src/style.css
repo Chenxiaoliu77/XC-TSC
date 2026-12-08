@@ -79,7 +79,7 @@ body {
   max-width: 1280px;
   margin: 0 auto;
   padding: 0 16px;
-  height: 52px;
+  height: 60px;
   display: flex;
   align-items: center;
   gap: 16px;
@@ -87,7 +87,7 @@ body {
 .spacer { flex: 1; }
 .brand { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; cursor: pointer; }
 .brand-logo { width: 26px; height: 26px; border-radius: 8px; background: linear-gradient(135deg, #6a8bff, #a05bf7); color: #fff; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; }
-.brand-name { font-size: 16px; font-weight: 700; color: var(--primary); }
+.brand-name { font-size: 20px; font-weight: 800; background: linear-gradient(90deg, #6a8bff, #a05bf7); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .header-actions { display: flex; align-items: center; gap: 8px; }
 .header-actions .btn.on { color: var(--primary); border-color: var(--primary); }
 
