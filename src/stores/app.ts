@@ -3,7 +3,7 @@ import { defineStore } from "pinia";
 import type { CompareResult, HistoryItem, Iteration, ModelConfig, TabName, VaultData } from "../types";
 import { decryptVault, eraseVault, hasVault, loadRaw, saveVault } from "../services/storage";
 import { deriveKey } from "../services/crypto";
-import { chat, LlmError } from "../services/llm";
+import { chat, detectLocalModel, LlmError } from "../services/llm";
 import { buildCompareMessages, buildIterateMessages, buildOptimizeMessages } from "../services/optimizer";
 import { OPTIMIZE_RULES } from "../constants/templates";
 
@@ -202,10 +202,24 @@ export const useAppStore = defineStore("app", {
       }
       let useModel = model;
       if (!useModel) {
-        this.demoMode = true;
-        await this.persistSafe();
-        useModel = this.activeModel;
-        this.toast("info", "当前为无 AI 模型（默认状态），输出为内置演示文案；可随时在设置中配置模型");
+        // 无 AI 模型默认状态：先探测本地模型服务（Ollama/LM Studio），在线即免登录真实优化
+        const local = await detectLocalModel();
+        if (local) {
+          useModel = {
+            id: "local-auto",
+            name: local.kind === "ollama" ? "本地模型（Ollama）" : "本地模型（LM Studio）",
+            baseURL: local.baseURL,
+            apiKey: "local",
+            modelId: local.modelId,
+            createdAt: 0
+          };
+          this.toast("info", "检测到本地模型（" + useModel.modelId + "），正在真实优化");
+        } else {
+          this.demoMode = true;
+          await this.persistSafe();
+          useModel = this.activeModel;
+          this.toast("info", "未检测到本地模型（Ollama/LM Studio），输出为内置演示文案；配置密钥模型或本地模型后自动真实优化");
+        }
       }
       if (!useModel) return; // 理论不可达：无 AI 模型兜底
       this.optimized = "";

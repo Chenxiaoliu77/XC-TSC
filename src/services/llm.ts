@@ -277,6 +277,41 @@ async function chatDemo(_model: ModelConfig, messages: ChatMessage[], options: C
   return answer;
 }
 
+/** 本地模型探测结果 */
+export interface LocalModelInfo {
+  baseURL: string;
+  /** 本地服务返回的第一个模型 id；拿不到时回退 "local" */
+  modelId: string;
+  /** 服务类型名 */
+  kind: "ollama" | "lmstudio";
+}
+
+/** 本地模型探测：Ollama(11434) / LM Studio(1234)，800ms 超时；命中返回首个可用模型 */
+export async function detectLocalModel(): Promise<LocalModelInfo | null> {
+  for (const target of [
+    { baseURL: "http://localhost:11434/v1", kind: "ollama" as const },
+    { baseURL: "http://localhost:1234/v1", kind: "lmstudio" as const }
+  ]) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 800);
+    try {
+      const res = await fetch(target.baseURL + "/models", { signal: ctrl.signal });
+      if (!res.ok) continue;
+      const j = (await res.json()) as { data?: { id?: string }[] };
+      return {
+        baseURL: target.baseURL,
+        kind: target.kind,
+        modelId: j.data?.[0]?.id ?? "local"
+      };
+    } catch {
+      // 不可达继续探测下一个
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  return null;
+}
+
 /** 统一入口：model.apiKey === "demo" 时走演示分支（docs/04 第 1 节 ③④） */
 export async function chat(model: ModelConfig, messages: ChatMessage[], options: ChatOptions = {}): Promise<string> {
   if (model.apiKey === "demo") {

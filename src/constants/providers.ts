@@ -45,6 +45,13 @@ export const PROVIDERS: ProviderPreset[] = [
     docsUrl: "https://aistudio.google.com"
   },
   {
+    id: "lmstudio",
+    name: "LM Studio 本地",
+    baseURL: "http://localhost:1234/v1",
+    models: ["local-model"],
+    docsUrl: "https://lmstudio.ai"
+  },
+  {
     id: "ollama",
     name: "Ollama 本地",
     baseURL: "http://localhost:11434/v1",
