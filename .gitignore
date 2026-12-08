@@ -1,0 +1,22 @@
+# 依赖与构建产物
+node_modules/
+dist/
+
+# 本地环境与密钥
+.env
+.env.*
+!.env.example
+
+# 日志与本地数据
+logs/
+*.log
+
+# 编辑器与系统文件
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.suo
+
+# 会话本地记忆（非项目文件）
+.dsh-project-memory/

@@ -1,0 +1,145 @@
+<template>
+  <div class="mask" @click.self="store.closeSettings()">
+    <div class="modal">
+      <header class="head">
+        <h2>模型设置</h2>
+        <button class="x" @click="store.closeSettings()">×</button>
+      </header>
+
+      <div class="body">
+        <section class="demo-row">
+          <label class="switch">
+            <input type="checkbox" v-model="store.demoMode" />
+            <span>演示模式（无需 API Key）</span>
+          </label>
+          <p class="hint">开启后使用内置演示模型模拟流式输出，用于体验流程。</p>
+        </section>
+
+        <section class="section">
+          <h3>添加模型</h3>
+          <div class="field">
+            <label>服务商</label>
+            <select v-model="form.providerId">
+              <option v-for="p in PROVIDERS" :key="p.id" :value="p.id">{{ p.name }}</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>名称</label>
+            <input v-model.trim="form.name" placeholder="例如 DeepSeek 官方" />
+          </div>
+          <div class="field">
+            <label>Base URL</label>
+            <input v-model.trim="form.baseURL" :placeholder="preset.baseURL" />
+          </div>
+          <div class="field">
+            <label>API Key</label>
+            <input v-model.trim="form.apiKey" type="password" placeholder="sk-..." />
+          </div>
+          <div class="field">
+            <label>模型 ID</label>
+            <select v-if="preset.models.length" v-model="form.modelId">
+              <option v-for="m in preset.models" :key="m" :value="m">{{ m }}</option>
+            </select>
+            <input v-else v-model.trim="form.modelId" placeholder="自定义模型 ID" />
+          </div>
+          <p v-if="preset.docsUrl" class="hint">获取 Key：<a :href="preset.docsUrl" target="_blank" rel="noreferrer">{{ preset.docsUrl }}</a></p>
+          <button class="btn primary" @click="submit">保存模型</button>
+        </section>
+
+        <section class="section" v-if="store.models.length">
+          <h3>已保存模型（{{ store.models.length }}）</h3>
+          <ul class="mlist">
+            <li v-for="m in store.models" :key="m.id" :class="{ active: m.id === store.defaultModelId }">
+              <div class="m-main">
+                <strong>{{ m.name }}</strong>
+                <span class="m-sub">{{ m.modelId }} · {{ m.baseURL }}</span>
+              </div>
+              <div class="m-ops">
+                <button v-if="m.id !== store.defaultModelId" class="btn ghost sm" @click="store.setDefaultModel(m.id)">设为默认</button>
+                <span v-else class="default-tag">默认</span>
+                <button class="btn danger-ghost sm" @click="store.removeModel(m.id)">删除</button>
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <section class="section danger-zone">
+          <h3>危险操作</h3>
+          <button class="btn danger" @click="confirmReset">清空保险库（删除全部加密数据）</button>
+        </section>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, reactive } from "vue";
+import { useAppStore } from "../stores/app";
+import { PROVIDERS, findProvider } from "../constants/providers";
+
+const store = useAppStore();
+
+const form = reactive({
+  providerId: PROVIDERS[0].id,
+  name: "",
+  baseURL: PROVIDERS[0].baseURL,
+  apiKey: "",
+  modelId: PROVIDERS[0].models[0] ?? ""
+});
+
+const preset = computed(() => findProvider(form.providerId) ?? PROVIDERS[0]);
+
+function onProviderChange() {
+  form.baseURL = preset.value.baseURL;
+  form.modelId = preset.value.models[0] ?? "";
+  form.name = preset.value.name;
+}
+
+// 服务商切换时同步默认值
+import { watch } from "vue";
+watch(() => form.providerId, onProviderChange);
+
+function submit() {
+  if (!form.name) { store.toast("error", "请填写名称"); return; }
+  if (!form.baseURL) { store.toast("error", "请填写 Base URL"); return; }
+  if (!form.apiKey) { store.toast("error", "请填写 API Key"); return; }
+  if (!form.modelId) { store.toast("error", "请填写模型 ID"); return; }
+  store.addModel({ name: form.name, baseURL: form.baseURL, apiKey: form.apiKey, modelId: form.modelId });
+  form.apiKey = "";
+}
+
+function confirmReset() {
+  if (window.confirm("确定清空保险库吗？全部模型与历史将被删除且无法恢复。")) {
+    store.resetVault();
+    store.closeSettings();
+    store.toast("info", "保险库已清空");
+  }
+}
+</script>
+
+<style scoped>
+.mask { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); display: flex; align-items: center; justify-content: center; z-index: 50; }
+.modal { background: var(--card); border-radius: 12px; width: min(560px, calc(100vw - 32px)); max-height: 86vh; display: flex; flex-direction: column; }
+.head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+.head h2 { margin: 0; font-size: 16px; }
+.x { border: none; background: none; font-size: 22px; color: var(--text-3); cursor: pointer; line-height: 1; }
+.body { padding: 14px 18px; overflow-y: auto; }
+.section { margin-bottom: 20px; }
+.section h3 { font-size: 14px; margin: 0 0 10px; }
+.field { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.field label { flex: none; width: 72px; font-size: 13px; color: var(--text-2); }
+.field input, .field select { flex: 1; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 13px; outline: none; }
+.field input:focus, .field select:focus { border-color: var(--primary); }
+.demo-row { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 16px; }
+.switch { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+.hint { color: var(--text-3); font-size: 12px; margin: 6px 0 0; }
+.hint a { color: var(--primary); }
+.mlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.mlist li { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.mlist li.active { border-color: var(--primary); }
+.m-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.m-sub { color: var(--text-3); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-ops { display: flex; gap: 6px; align-items: center; flex: none; }
+.default-tag { color: var(--primary); font-size: 12px; }
+.danger-zone { border-top: 1px dashed var(--border); padding-top: 12px; }
+</style>
