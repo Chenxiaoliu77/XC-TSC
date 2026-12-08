@@ -26,7 +26,7 @@
             {{ store.phase === "streaming" ? "生成中…" : "✦ 开始优化" }}
           </button>
           <button v-if="busy" class="btn ghost" @click="store.stopStreaming()">停止</button>
-          <button class="btn ghost" @click="store.input = emptyText">↺ 清空</button>
+          <button class="btn ghost" @click="store.input = ''">↺ 清空</button>
           <span class="ops-end">
             <button class="iconbtn" title="复制输入" :disabled="!store.input" @click="copyInput">⧉</button>
           </span>
@@ -53,14 +53,13 @@
             </select>
           </div>
         </div>
-        <div class="result-frame">
-          <div class="result" :class="{ empty: !store.optimized }">
-            <template v-if="store.optimized">{{ store.optimized }}</template>
-            <template v-else>
-              <span class="arrow">→</span>
-              <span class="hint">优化后的内容将在这里显示</span>
-            </template>
-          </div>
+        <div class="ta-frame">
+          <textarea
+            v-model="store.optimized"
+            class="ta"
+            :placeholder="placeholderText"
+            spellcheck="false"
+          ></textarea>
         </div>
         <div class="ops" v-if="store.optimized">
           <button class="btn ghost" :disabled="!store.optimized" @click="copyResult">复制结果</button>
@@ -69,11 +68,10 @@
         <!-- 迭代区：保留 F-02 全部能力 -->
         <div class="iter" v-if="store.optimized">
           <label class="iter-label">迭代需求</label>
-          <div class="ta-frame">
+          <div class="ta-frame iter-frame">
             <textarea
               v-model="iterReq"
               class="ta iter-ta"
-              rows="2"
               placeholder="例如：再简洁一点 / 用 Markdown 列表输出 / 补充输出格式要求…"
             ></textarea>
           </div>
@@ -120,7 +118,7 @@ import { OPTIMIZE_RULES, SAMPLE_PROMPTS } from "../constants/templates";
 
 const store = useAppStore();
 const iterReq = ref("");
-const emptyText = "";
+const placeholderText = "优化后的内容将在这里显示";
 
 const FEATURES = [
   { icon: "✎", title: "语言规范化", desc: "将口语化表达转换为精确指令", bg: "linear-gradient(135deg, #6a8bff, #4f6ef7)" },
@@ -183,17 +181,10 @@ function goIterate() {
 .select { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 6px 28px 6px 12px; font-size: 13px; color: var(--text-2); background: var(--card); appearance: none; background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2710%27 height=%276%27%3E%3Cpath d=%27M1 1l4 4 4-4%27 stroke=%27%2394a3b8%27 stroke-width=%271.5%27 fill=%27none%27/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; cursor: pointer; }
 .select:focus { outline: none; border-color: var(--primary); }
 .ta-frame { border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; height: 280px; }
+.iter-frame { height: 72px; }
 .ta-frame:focus-within { border-color: var(--primary); }
 .ta { display: block; width: 100%; height: 100%; border: none; padding: 12px 14px; font-size: 14px; line-height: 1.6; resize: none; font-family: inherit; background: transparent; }
 .ta:focus { outline: none; }
-.result-frame { border: 1px solid var(--border); border-radius: var(--radius-md); height: 280px; overflow: hidden; }
-.result { height: 100%; overflow-y: auto; white-space: pre-wrap; font-size: 14px; line-height: 1.7; padding: 12px 14px; color: var(--text-1); }
-/* 有内容时左对齐自然排版，空态居中 */
-.result.empty { color: var(--text-3); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; height: 100%; }
-.result:not(.empty) { display: block; }
-.result.empty { color: var(--text-3); }
-.arrow { font-size: 26px; color: var(--text-3); }
-.hint { font-size: 13px; }
 .grad-btn { background: linear-gradient(90deg, #7c5cf7, #a05bf7); }
 .ops { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .ops-end { margin-left: auto; }
@@ -204,7 +195,7 @@ function goIterate() {
 .err { margin: 0; color: #dc2626; font-size: 13px; background: #fef2f2; border-radius: var(--radius-md); padding: 8px 12px; }
 .iter { border-top: 1px dashed var(--border); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
 .iter-label { font-size: 13px; color: var(--text-2); }
-.iter-ta { min-height: 44px; }
+.iter-ta { height: 100%; }
 .iter-count { color: var(--text-3); font-size: 12px; }
 .iter-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .iter-list li { font-size: 12px; color: var(--text-2); }
