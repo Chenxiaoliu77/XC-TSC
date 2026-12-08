@@ -28,7 +28,12 @@ export async function saveVault(data: VaultData, key: CryptoKey, salt: string): 
 /** 解密 Vault；口令错误抛 InvalidPassphrase */
 export async function decryptVault(env: VaultEnvelope, key: CryptoKey): Promise<VaultData> {
   const data = await decryptJSON<VaultData>(env, key);
-  if (data.version !== 1 || !Array.isArray(data.models) || !Array.isArray(data.history)) {
+  if (
+    data.version !== 1 ||
+    !Array.isArray(data.models) ||
+    !Array.isArray(data.history) ||
+    (data.demoMode !== undefined && typeof data.demoMode !== "boolean")
+  ) {
     throw new Error("CorruptedVault");
   }
   return data;

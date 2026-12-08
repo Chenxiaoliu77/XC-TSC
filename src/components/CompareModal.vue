@@ -15,6 +15,7 @@
             placeholder="输入一个真实问题，将分别用原始提示词与优化后提示词请求模型"
           />
           <button class="btn primary" :disabled="store.compareBusy" @click="run">开始对比</button>
+          <button v-if="store.compareBusy" class="btn ghost" @click="store.stopCompare()">停止</button>
         </div>
 
         <div class="cols">

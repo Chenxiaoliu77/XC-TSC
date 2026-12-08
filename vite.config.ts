@@ -1,3 +1,4 @@
+/// <reference types="vitest" />
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
 import { fileURLToPath, URL } from "node:url";
@@ -11,5 +12,8 @@ export default defineConfig({
   },
   build: {
     target: "es2020"
+  },
+  test: {
+    environment: "node"
   }
 });

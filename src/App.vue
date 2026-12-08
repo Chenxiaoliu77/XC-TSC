@@ -14,6 +14,11 @@
 
   <TabBar />
 
+  <div class="guest-bar" v-if="store.guestMode">
+    <span>体验模式：演示模型 + 内存数据，创建口令后可加密保存历史</span>
+    <button class="btn ghost sm" @click="store.exitGuest()">创建口令</button>
+  </div>
+
   <main class="app-main">
     <OptimizeView v-show="store.tab === Tab.Optimize" />
     <TemplatesView v-show="store.tab === Tab.Templates" />
@@ -29,7 +34,7 @@
   </div>
 
   <!-- 解锁遮罩：vault 未解锁时全屏拦截 -->
-  <div class="mask" v-if="!store.unlocked">
+  <div class="mask" v-if="!store.unlocked && !store.guestMode">
     <div class="unlock">
       <h2>提示词工坊</h2>
       <p class="sub">本地加密保险库保护你的 API Key 与优化历史</p>
@@ -40,6 +45,7 @@
         @keyup.enter="enter"
       />
       <button class="btn primary" @click="enter">{{ store.vaultExists ? btnUnlock : btnCreate }}</button>
+      <button class="btn ghost guest-btn" @click="store.enterGuest()">先逛逛（演示模式，数据不保存）</button>
     </div>
   </div>
 </template>

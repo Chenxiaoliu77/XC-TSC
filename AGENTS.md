@@ -39,6 +39,7 @@
 - `pnpm install` — 安装依赖
 - `pnpm run dev` — 本地开发（Vite）
 - `pnpm run typecheck` — vue-tsc --noEmit 类型检查（**改动后必跑**，NFR-5 门禁）
+- `pnpm run test` — Vitest 单测（crypto/optimizer/storage 纯函数层，14 用例）
 - `pnpm run build` — 构建纯静态产物到 dist/
 
 ## 硬性约束（改代码前必读）
@@ -56,7 +57,7 @@ docs/07 第 3 节：组件 PascalCase 文件名 + `<script setup lang="ts">`；�
 
 ## 交付口径
 
-改动后必须运行 `pnpm run typecheck` 与 `pnpm run build` 并贴出结果作为证据；涉及界面的改动用浏览器冒烟验证后再宣告完成。
+改动后必须运行 `pnpm run typecheck`、`pnpm run test` 与 `pnpm run build` 并贴出结果作为证据；涉及界面的改动用浏览器冒烟验证后再宣告完成。
 
 ## Agent skills
 

@@ -104,6 +104,8 @@ body {
 }
 .unlock h2 { margin: 0; font-size: 20px; text-align: center; }
 .unlock .sub { margin: 0; color: var(--text-3); font-size: 13px; text-align: center; }
+.unlock .guest-btn { justify-content: center; }
+.guest-bar { max-width: 1280px; margin: 12px auto 0; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #fffbeb; border: 1px solid #fcd34d; border-radius: var(--radius-md); font-size: 13px; color: #92400e; }
 .unlock input {
   border: 1px solid var(--border);
   border-radius: var(--radius-md);

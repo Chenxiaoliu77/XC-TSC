@@ -23,6 +23,10 @@ export const useAppStore = defineStore("app", {
     // 解锁与加密
     vaultExists: hasVault(),
     unlocked: false,
+    // 访客模式：未创建/解锁保险库时先体验（数据仅内存，不落库）
+    guestMode: false,
+    // 对比测试中断控制器（P3）
+    compareAbort: null as AbortController | null,
     _key: null as CryptoKey | null,
     _salt: "",
     // 模型
@@ -94,11 +98,29 @@ export const useAppStore = defineStore("app", {
       const salt = btoa(saltBin);
       this._key = key;
       this._salt = salt;
-      const empty: VaultData = { version: 1, models: [], history: [] };
+      const empty: VaultData = { version: 1, models: [], history: [], demoMode: false };
       await saveVault(empty, key, salt);
       this.vaultExists = true;
       this.unlocked = true;
+      this.demoMode = false;
+      this.guestMode = false;
       this.toast("success", "已创建加密保险库");
+    },
+
+    // ---------- 访客体验（先逛逛） ----------
+    enterGuest() {
+      this.guestMode = true;
+      this.demoMode = true;
+      this.toast("info", "体验模式：演示模型 + 内存数据，不落库");
+    },
+
+    exitGuest() {
+      this.guestMode = false;
+      this.demoMode = false;
+      this.optimized = "";
+      this.iterations = [];
+      this.history = [];
+      this.currentHistoryId = "";
     },
 
     async unlockVault(passphrase: string) {
@@ -111,6 +133,7 @@ export const useAppStore = defineStore("app", {
       this._salt = env.salt;
       this.models = data.models;
       this.history = data.history;
+      this.demoMode = data.demoMode ?? false;
       this.defaultModelId = data.models[0]?.id ?? "";
       this.activeModelId = data.models[0]?.id ?? "";
       this.unlocked = true;
@@ -135,8 +158,17 @@ export const useAppStore = defineStore("app", {
 
     async persist() {
       if (!this._key || !this._salt) return;
-      const data: VaultData = { version: 1, models: this.models, history: this.history };
+      const data: VaultData = { version: 1, models: this.models, history: this.history, demoMode: this.demoMode };
       await saveVault(data, this._key, this._salt);
+    },
+
+    /** 落库容错包装（P2）：失败 toast，不冒泡打断主流程 */
+    async persistSafe() {
+      try {
+        await this.persistSafe();
+      } catch (e) {
+        this.toast("error", "本地保存失败：" + ((e as Error).message ?? String(e)));
+      }
     },
 
     // ---------- 模型管理（F-04） ----------
@@ -144,7 +176,7 @@ export const useAppStore = defineStore("app", {
       this.models.push({ ...model, id: uid(), createdAt: Date.now() });
       if (!this.defaultModelId) this.defaultModelId = this.models[0].id;
       if (!this.activeModelId) this.activeModelId = this.defaultModelId;
-      await this.persist();
+      await this.persistSafe();
       this.toast("success", "模型已保存");
     },
 
@@ -152,13 +184,13 @@ export const useAppStore = defineStore("app", {
       this.models = this.models.filter((m) => m.id !== id);
       if (this.defaultModelId === id) this.defaultModelId = this.models[0]?.id ?? "";
       if (this.activeModelId === id) this.activeModelId = this.defaultModelId;
-      await this.persist();
+      await this.persistSafe();
     },
 
     async setDefaultModel(id: string) {
       this.defaultModelId = id;
       this.activeModelId = id;
-      await this.persist();
+      await this.persistSafe();
     },
 
     // ---------- 优化（F-01/F-10） ----------
@@ -168,10 +200,14 @@ export const useAppStore = defineStore("app", {
         this.toast("error", "请先输入提示词");
         return;
       }
-      if (!model) {
-        this.toast("error", "请先在模型设置中配置模型，或开启演示模式");
-        return;
+      let useModel = model;
+      if (!useModel) {
+        this.demoMode = true;
+        await this.persistSafe();
+        useModel = this.activeModel;
+        this.toast("info", "未配置模型，已自动进入演示模式（可在右上角设置中配置）");
       }
+      if (!useModel) return; // 理论不可达：演示模型兜底
       this.optimized = "";
       this.iterations = [];
       this.currentHistoryId = "";
@@ -180,7 +216,7 @@ export const useAppStore = defineStore("app", {
       this.abortCtrl = new AbortController();
       try {
         const messages = buildOptimizeMessages(this.ruleId, this.input);
-        const result = await chat(model, messages, {
+        const result = await chat(useModel, messages, {
           signal: this.abortCtrl.signal,
           onDelta: (c) => {
             this.optimized += c;
@@ -219,7 +255,7 @@ export const useAppStore = defineStore("app", {
       if (this.history.length > HISTORY_LIMIT) {
         this.history = this.history.slice(0, HISTORY_LIMIT);
       }
-      await this.persist();
+      await this.persistSafe();
     },
 
     // ---------- 迭代（F-02） ----------
@@ -260,12 +296,14 @@ export const useAppStore = defineStore("app", {
           this.history[idx].optimized = result;
           this.history[idx].iterations = [...this.iterations];
         }
-        await this.persist();
+        await this.persistSafe();
         this.toast("success", "第 " + round + " 轮迭代完成");
       } catch (e) {
         if ((e as Error).name === "AbortError") {
+          // P1：中断后回滚到迭代前结果，不留「第 N 轮迭代中」半截文本
+          this.optimized = baseResult;
           this.phase = "done";
-          this.toast("info", "已中断");
+          this.toast("info", "已中断，保留上一轮结果");
         } else {
           this.phase = "error";
           this.errorText = (e as LlmError).message ?? String(e);
@@ -289,9 +327,11 @@ export const useAppStore = defineStore("app", {
         return;
       }
       this.compareBusy = true;
+      this.compareAbort = new AbortController();
+      const signal = this.compareAbort.signal;
       this.compareResult = { originalAnswer: "", optimizedAnswer: "" };
       const run = async (promptText: string) =>
-        chat(model, buildCompareMessages(promptText, testInput), {});
+        chat(model, buildCompareMessages(promptText, testInput), { signal });
       const [a, b] = await Promise.allSettled([
         run(this.input),
         run(this.optimized)
@@ -309,6 +349,11 @@ export const useAppStore = defineStore("app", {
       }
       this.compareResult = result;
       this.compareBusy = false;
+      this.compareAbort = null;
+    },
+
+    stopCompare() {
+      this.compareAbort?.abort();
     },
 
     // ---------- 历史（F-06） ----------
@@ -327,12 +372,12 @@ export const useAppStore = defineStore("app", {
 
     async deleteHistory(id: string) {
       this.history = this.history.filter((h) => h.id !== id);
-      await this.persist();
+      await this.persistSafe();
     },
 
     async clearHistory() {
       this.history = [];
-      await this.persist();
+      await this.persistSafe();
       this.toast("success", "历史已清空");
     },
 
