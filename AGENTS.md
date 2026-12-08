@@ -57,3 +57,17 @@ docs/07 第 3 节：组件 PascalCase 文件名 + `<script setup lang="ts">`；�
 ## 交付口径
 
 改动后必须运行 `pnpm run typecheck` 与 `pnpm run build` 并贴出结果作为证据；涉及界面的改动用浏览器冒烟验证后再宣告完成。
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live as GitHub issues in this repo (Chenxiaoliu77/XC-TSC), managed with the `gh` CLI; file only into this repo. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five canonical triage roles use their default label strings: needs-triage, needs-info, ready-for-agent, ready-for-human, wontfix. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+This repo uses the single-context layout: one root-level GLOSSARY.md (created lazily on the first real term) plus docs/adr/ for architecture decisions; no GLOSSARY-MAP.md and no per-context glossaries. See `docs/agents/domain.md`.
