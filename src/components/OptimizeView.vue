@@ -10,7 +10,9 @@
           <div class="rule-pick">
             <select v-model="store.ruleId" class="select" aria-label="选择优化规则">
               <option value="" disabled>请选择优化规则</option>
-              <option v-for="r in OPTIMIZE_RULES" :key="r.id" :value="r.id">{{ r.name }}</option>
+              <optgroup v-for="g in RULE_GROUPS" :key="g.name" :label="g.name">
+                <option v-for="r in g.rules" :key="r.id" :value="r.id">{{ r.name }}</option>
+              </optgroup>
             </select>
           </div>
         </div>
@@ -117,9 +119,24 @@
 import { computed, ref } from "vue";
 import { useAppStore } from "../stores/app";
 import { OPTIMIZE_RULES, SAMPLE_PROMPTS } from "../constants/templates";
+import type { OptimizeRule } from "../constants/templates";
 
 const store = useAppStore();
 const iterReq = ref("");
+
+/** 规则按 group 归组（保持 OPTIMIZE_RULES 原序），供下拉 optgroup 展示 */
+const RULE_GROUPS = computed(() => {
+  const groups: { name: string; rules: OptimizeRule[] }[] = [];
+  for (const r of OPTIMIZE_RULES) {
+    let g = groups.find((x) => x.name === r.group);
+    if (!g) {
+      g = { name: r.group, rules: [] };
+      groups.push(g);
+    }
+    g.rules.push(r);
+  }
+  return groups;
+});
 
 const FEATURES = [
   { icon: "✎", title: "语言规范化", desc: "将口语化表达转换为精确指令", bg: "linear-gradient(135deg, #6a8bff, #4f6ef7)" },
