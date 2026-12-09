@@ -16,6 +16,25 @@
         </section>
 
         <section class="section">
+          <h3>界面主题</h3>
+          <div class="theme-grid">
+            <button
+              v-for="t in THEMES"
+              :key="t.id"
+              class="theme-item"
+              :class="{ active: store.theme === t.id }"
+              @click="store.setTheme(t.id)"
+            >
+              <span class="theme-dot" :data-theme-dot="t.id"></span>
+              <span class="theme-meta">
+                <strong>{{ t.name }}</strong>
+                <small>{{ t.desc }}</small>
+              </span>
+            </button>
+          </div>
+        </section>
+
+        <section class="section">
           <h3>添加模型</h3>
           <div class="field">
             <label>服务商</label>
@@ -76,6 +95,7 @@
 import { computed, reactive } from "vue";
 import { useAppStore } from "../stores/app";
 import { PROVIDERS, findProvider } from "../constants/providers";
+import { THEMES } from "../constants/theme";
 
 const store = useAppStore();
 
@@ -142,4 +162,20 @@ function confirmReset() {
 .m-ops { display: flex; gap: 6px; align-items: center; flex: none; }
 .default-tag { color: var(--primary); font-size: 12px; }
 .danger-zone { border-top: 1px dashed var(--border); padding-top: 12px; }
+
+/* 界面主题选择 */
+.theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.theme-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); cursor: pointer; text-align: left; }
+.theme-item:hover { border-color: var(--primary); }
+.theme-item.active { border-color: var(--primary); background: var(--primary-bg); }
+.theme-dot { width: 18px; height: 18px; border-radius: 50%; flex: none; background: var(--primary); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--border); }
+.theme-dot[data-theme-dot="default"] { background: #4f6ef7; }
+.theme-dot[data-theme-dot="tech-blue"] { background: #3b82f6; }
+.theme-dot[data-theme-dot="vibrant-orange"] { background: #f97316; }
+.theme-dot[data-theme-dot="elegant-purple"] { background: #a855f7; }
+.theme-dot[data-theme-dot="nature-green"] { background: #10b981; }
+.theme-dot[data-theme-dot="classic-dark"] { background: #18181b; box-shadow: 0 0 0 2px #52525b; }
+.theme-meta { display: flex; flex-direction: column; }
+.theme-meta strong { font-size: 13px; color: var(--text-1); }
+.theme-meta small { color: var(--text-3); font-size: 11px; }
 </style>

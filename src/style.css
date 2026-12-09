@@ -13,6 +13,24 @@
   --radius-pill: 999px;
 }
 
+/* 五主题（2026-12-09 参考「维心AI提示词优化工具」，docs/00 第 14.2 节） */
+[data-theme="tech-blue"] { --primary: #3b82f6; --primary-bg: rgba(59, 130, 246, 0.1); }
+[data-theme="vibrant-orange"] { --primary: #f97316; --primary-bg: rgba(249, 115, 22, 0.12); }
+[data-theme="elegant-purple"] { --primary: #a855f7; --primary-bg: rgba(168, 85, 247, 0.1); }
+[data-theme="nature-green"] { --primary: #10b981; --primary-bg: rgba(16, 185, 129, 0.12); }
+[data-theme="classic-dark"] {
+  --primary: #a1a1aa;
+  --primary-bg: rgba(161, 161, 170, 0.12);
+  --bg: #101012;
+  --card: #1c1c1f;
+  --border: #2e2e33;
+  --text-1: #e4e4e7;
+  --text-2: #a1a1aa;
+  --text-3: #71717a;
+}
+
+[data-theme="classic-dark"] .btn.primary { color: #18181b; }
+
 * { box-sizing: border-box; }
 
 html, body { margin: 0; padding: 0; }

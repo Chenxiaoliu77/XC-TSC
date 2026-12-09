@@ -44,6 +44,8 @@ export const useAppStore = defineStore("app", {
     phase: "idle" as "idle" | "streaming" | "iterating" | "done" | "error",
     errorText: "",
     detecting: false,
+    // 界面主题（localStorage 持久化，非敏感数据不进 Vault；docs/00 14.2）
+    theme: (typeof localStorage !== "undefined" ? localStorage.getItem("pw-theme") : "") || "default",
     activeLocalName: "",
     abortCtrl: null as AbortController | null,
     // 历史
@@ -79,6 +81,16 @@ export const useAppStore = defineStore("app", {
   },
 
   actions: {
+    // ---------- 主题 ----------
+    setTheme(id: string) {
+      this.theme = id;
+      if (typeof document !== "undefined") {
+        if (id === "default") document.documentElement.removeAttribute("data-theme");
+        else document.documentElement.setAttribute("data-theme", id);
+      }
+      try { localStorage.setItem("pw-theme", id); } catch { /* 隐私模式忽略 */ }
+    },
+
     // ---------- toast ----------
     toast(kind: ToastKind, text: string) {
       const id = Date.now() + Math.random();
