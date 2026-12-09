@@ -14,6 +14,13 @@ export default defineConfig({
     target: "es2020"
   },
   test: {
-    environment: "node"
+    environment: "node",
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "html", "lcov"],
+      reportsDirectory: "coverage",
+      include: ["src/**/*.ts", "src/**/*.vue"],
+      exclude: ["src/env.d.ts", "src/main.ts", "src/**/*.d.ts"]
+    }
   }
 });

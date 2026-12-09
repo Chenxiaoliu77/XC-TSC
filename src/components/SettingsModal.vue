@@ -1,9 +1,9 @@
 <template>
   <div class="mask" @click.self="store.closeSettings()">
-    <div class="modal">
+    <div class="modal" ref="modalRef" role="dialog" aria-modal="true" aria-labelledby="settings-title">
       <header class="head">
-        <h2>模型设置</h2>
-        <button ref="xBtn" class="x" @click="store.closeSettings()">×</button>
+        <h2 id="settings-title">模型设置</h2>
+        <button class="x" aria-label="关闭模型设置" @click="store.closeSettings()">×</button>
       </header>
 
       <div class="body">
@@ -19,6 +19,21 @@
           <h3>高级</h3>
           <p class="hint">规则现在会随每次优化自动学习并自我进化。需要手动创建/编辑规则时可从这里进入。</p>
           <button class="btn ghost sm" @click="store.openRuleModal()">⚙ 手动规则管理</button>
+        </section>
+
+        <section class="section evo-audit" v-if="store.evolutionStats.audits || store.evolutionStats.pendingEvidence">
+          <h3>自动进化状态</h3>
+          <p class="hint">
+            已发布 {{ store.evolutionStats.published }} 条 · 审计 {{ store.evolutionStats.audits }} 条 · 待学习证据 {{ store.evolutionStats.pendingEvidence }} 条 · 本地密文 {{ store.vaultSizeLabel }}
+            <template v-if="store.autoEvolving"> · <strong>正在进化：{{ store.autoEvolving }}</strong></template>
+          </p>
+          <ul class="audit-list" v-if="store.evolutionAudit.length">
+            <li v-for="a in [...store.evolutionAudit].reverse().slice(0, 8)" :key="a.id">
+              <span class="audit-tag" :class="a.action">{{ a.action === "canary" ? "发布" : "回滚" }}</span>
+              <span class="audit-reason">{{ a.reason }}</span>
+              <time>{{ new Date(a.at).toLocaleString() }}</time>
+            </li>
+          </ul>
         </section>
 
         <section class="section">
@@ -99,15 +114,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed, reactive } from "vue";
+import { ref, computed, reactive, watch } from "vue";
 import { useAppStore } from "../stores/app";
 import { PROVIDERS, findProvider } from "../constants/providers";
 import { THEMES } from "../constants/theme";
+import { useDialogA11y } from "../composables/useDialogA11y";
 import type { ModelConfig } from "../types";
 
-const xBtn = ref<HTMLButtonElement | null>(null);
+const modalRef = ref<HTMLElement | null>(null);
+useDialogA11y(modalRef, () => store.closeSettings());
 const testing = ref(false);
-onMounted(() => xBtn.value?.focus());
 
 const store = useAppStore();
 
@@ -128,7 +144,6 @@ function onProviderChange() {
 }
 
 // 服务商切换时同步默认值
-import { watch } from "vue";
 watch(() => form.providerId, onProviderChange);
 
 async function testConn() {
@@ -202,4 +217,15 @@ function confirmReset() {
 .theme-meta { display: flex; flex-direction: column; }
 .theme-meta strong { font-size: 13px; color: var(--text-1); }
 .theme-meta small { color: var(--text-3); font-size: 11px; }
+
+/* 自动进化审计（P2-3） */
+.evo-audit { border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: var(--bg); }
+.audit-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.audit-list li { display: flex; gap: 8px; align-items: center; font-size: 12px; border-bottom: 1px dashed var(--border); padding-bottom: 6px; }
+.audit-list li:last-child { border-bottom: none; padding-bottom: 0; }
+.audit-tag { flex: none; padding: 1px 6px; border-radius: 4px; font-size: 11px; }
+.audit-tag.canary { background: var(--primary-bg); color: var(--primary); }
+.audit-tag.rollback { background: rgba(239,68,68,.12); color: #ef4444; }
+.audit-reason { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); }
+.audit-list time { flex: none; color: var(--text-3); font-size: 11px; }
 </style>

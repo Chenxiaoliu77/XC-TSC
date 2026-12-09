@@ -1,9 +1,9 @@
 <template>
   <div class="mask" @click.self="store.closeRuleModal()">
-    <div class="modal">
+    <div class="modal" ref="modalRef" role="dialog" aria-modal="true" aria-labelledby="rule-title">
       <header class="head">
-        <h2>规则库 · 自我进化</h2>
-        <button class="x" @click="store.closeRuleModal()">×</button>
+        <h2 id="rule-title">规则库 · 自我进化</h2>
+        <button class="x" aria-label="关闭规则库" @click="store.closeRuleModal()">×</button>
       </header>
       <div class="body">
         <section class="section">
@@ -26,10 +26,10 @@
 
         <section class="section">
           <h3>{{ editingId ? "编辑规则" : "手动新增规则" }}</h3>
-          <div class="field"><label>名称</label><input v-model.trim="form.name" placeholder="例如 小红书爆款文案" /></div>
-          <div class="field"><label>分组</label><input v-model.trim="form.group" placeholder="我的进化" /></div>
-          <div class="field"><label>描述</label><input v-model.trim="form.desc" placeholder="一句话说明用途" /></div>
-          <div class="field col"><label>系统提示</label><textarea v-model="form.systemPrompt" rows="6" placeholder="指导优化器如何改写此类提示词；占位符纪律会自动附加，无需填写"></textarea></div>
+          <div class="field"><label for="rule-name">名称</label><input id="rule-name" v-model.trim="form.name" placeholder="例如 小红书爆款文案" /></div>
+          <div class="field"><label for="rule-group">分组</label><input id="rule-group" v-model.trim="form.group" placeholder="我的进化" /></div>
+          <div class="field"><label for="rule-desc">描述</label><input id="rule-desc" v-model.trim="form.desc" placeholder="一句话说明用途" /></div>
+          <div class="field col"><label for="rule-prompt">系统提示</label><textarea id="rule-prompt" v-model="form.systemPrompt" rows="6" placeholder="指导优化器如何改写此类提示词；占位符纪律会自动附加，无需填写"></textarea></div>
           <button class="btn primary" @click="submitRule">{{ editingId ? "保存修改" : "新增规则" }}</button>
           <button v-if="editingId" class="btn ghost" @click="resetForm">取消编辑</button>
         </section>
@@ -37,15 +37,15 @@
         <section class="section evolve">
           <h3>AI 自我进化（调用你已配置的模型，不内置任何出网地址）</h3>
           <p class="hint">从输入样例或历史记录中提炼一条可复用规则。出网仅发往你在「模型设置」里填写的 baseURL（NFR-1）。</p>
-          <div class="field"><label>规则名称</label><input v-model.trim="evolveName" placeholder="例如 客服工单优化" /></div>
+          <div class="field"><label for="evolve-name">规则名称</label><input id="evolve-name" v-model.trim="evolveName" placeholder="例如 客服工单优化" /></div>
           <div class="field">
-            <label>样本来源</label>
-            <select v-model="evolveSource">
+            <label for="evolve-source">样本来源</label>
+            <select id="evolve-source" v-model="evolveSource">
               <option value="sample">当前输入框内容</option>
               <option value="history">最近 8 条历史提示词</option>
             </select>
           </div>
-          <div class="field"><label>补充偏好</label><input v-model.trim="evolveHint" placeholder="可选，例如 偏技术面试场景" /></div>
+          <div class="field"><label for="evolve-hint">补充偏好</label><input id="evolve-hint" v-model.trim="evolveHint" placeholder="可选，例如 偏技术面试场景" /></div>
           <button class="btn primary" :disabled="store.evolving" @click="doEvolve">{{ store.evolving ? "进化中…" : "✦ 一键进化新规则" }}</button>
         </section>
       </div>
@@ -57,9 +57,12 @@
 import { reactive, ref } from "vue";
 import { useAppStore } from "../stores/app";
 import { OPTIMIZE_RULES } from "../constants/templates";
+import { useDialogA11y } from "../composables/useDialogA11y";
 import type { CustomRule } from "../types";
 
 const store = useAppStore();
+const modalRef = ref<HTMLElement | null>(null);
+useDialogA11y(modalRef, () => store.closeRuleModal());
 const builtinCount = OPTIMIZE_RULES.length;
 const editingId = ref("");
 const evolveName = ref("");

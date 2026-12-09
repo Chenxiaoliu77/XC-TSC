@@ -18,11 +18,26 @@ export function loadRaw(): VaultEnvelope | null {
   }
 }
 
+/** 保险库密文当前占用字节数（配额可观测，P2-4） */
+export function vaultSizeBytes(): number {
+  try { return new Blob([localStorage.getItem(VAULT_KEY) ?? ""]).size; } catch { return 0; }
+}
+
 /** 整体加密写入（数据量小，无需增量；docs/03 第 2 节） */
 export async function saveVault(data: VaultData, key: CryptoKey, salt: string): Promise<void> {
   const { iv, ct } = await encryptJSON(data, key);
   const envelope: VaultEnvelope = { v: 1, salt, iv, ct };
-  localStorage.setItem(VAULT_KEY, JSON.stringify(envelope));
+  const text = JSON.stringify(envelope);
+  try {
+    localStorage.setItem(VAULT_KEY, text);
+  } catch (err) {
+    // P2-4：浏览器 localStorage 配额超限（通常 5MB）给出明确、可操作的错误
+    const name = (err as DOMException)?.name;
+    if (name === "QuotaExceededError" || name === "NS_ERROR_DOM_QUOTA_REACHED") {
+      throw new Error("VaultQuotaExceeded：本地存储空间已满，请先导出备份并清理历史记录");
+    }
+    throw err;
+  }
 }
 
 /** 解密 Vault；口令错误抛 InvalidPassphrase */

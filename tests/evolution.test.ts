@@ -38,6 +38,19 @@ describe('F-12 自动进化闭环', () => {
     expect(g.signal.evidenceRef).toContain(good.id);
   });
 
+  it('P3-3：捕获时弱真值参与三层评价，perDimension 诚实标注来源', () => {
+    const withWeak: EvolutionEvidence = {
+      ...full('smart', '{{x}} 内容', '角色：X\n目标：围绕 {{x}} 写内容'),
+      weakTruth: { placeholderPreserved: true, noLeadingGuide: true, noCodeFence: true, source: 'local-checks' },
+    };
+    const s = evaluateEvidence([withWeak]).signal;
+    expect(s.perDimension).toContain('弱真值(捕获时客观检查 1/1)');
+    expect(s.outcome).toBe('success');
+    // 无弱真值时如实回退 unknown，不臆造
+    const without = evaluateEvidence([full('smart', '{{x}} 内容', '角色：X\n目标：{{x}}')]).signal;
+    expect(without.perDimension).toContain('unknown');
+  });
+
   it('低置信度不进学习集', () => {
     const s = evaluateEvidence([]).signal;
     expect(s.confidence).toBeLessThan(MIN_CONFIDENCE);

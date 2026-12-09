@@ -106,8 +106,19 @@ export interface EvolutionEvidence {
   optimized: string;
   modelId: string;
   createdAt: number;
-  /** 结果真值占位：本地优化无外部真值，默认 unknown，由确定性检查/rubric 后续补 */
+  /** 结果真值：无外部真值源时默认 unknown；本地弱真值由捕获时客观检查注入（见 weakTruth） */
   outcome: "unknown" | "success" | "partial" | "failure";
+  /** 弱真值（F-12 第一层）：捕获时对「原始提示词占位符逐字保留」等客观事实的检查，非模型臆造、非外部真值 */
+  weakTruth?: {
+    /** 原始提示词中的每个 {{var}} 是否在优化结果中原样保留 */
+    placeholderPreserved: boolean;
+    /** 结果是否无引导语开头 */
+    noLeadingGuide: boolean;
+    /** 结果是否无代码围栏开头 */
+    noCodeFence: boolean;
+    /** 固定来源标记，仅本地检查 */
+    source: "local-checks";
+  };
   /** 证据来源位置（用于审计，不参与执行） */
   source: "optimize";
 }

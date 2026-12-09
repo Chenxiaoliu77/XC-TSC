@@ -52,16 +52,17 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount } from "vue";
+import { ref, onMounted, onBeforeUnmount, defineAsyncComponent } from "vue";
 import { useAppStore } from "./stores/app";
 import TabBar from "./components/TabBar.vue";
 import OptimizeView from "./components/OptimizeView.vue";
 import TemplatesView from "./components/TemplatesView.vue";
 import HistoryView from "./components/HistoryView.vue";
 import GuideView from "./components/GuideView.vue";
-import SettingsModal from "./components/SettingsModal.vue";
-import CompareModal from "./components/CompareModal.vue";
-import RuleModal from "./components/RuleModal.vue";
+// P3-2：低频弹窗按需加载，拆出独立 chunk 减小首屏体积
+const SettingsModal = defineAsyncComponent(() => import("./components/SettingsModal.vue"));
+const CompareModal = defineAsyncComponent(() => import("./components/CompareModal.vue"));
+const RuleModal = defineAsyncComponent(() => import("./components/RuleModal.vue"));
 
 const Tab = {
   Optimize: "optimize",

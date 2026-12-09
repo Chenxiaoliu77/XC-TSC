@@ -3,6 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!--
+      纵深防御层：阻断注入脚本执行与 base 劫持。
+      connect-src 放开 http/https/ws/wss 是功能必需（用户自配任意 OpenAI 兼容端点 +
+      Vite HMR 的 WebSocket）；真正的出网边界由「用户自配 baseURL」设计约束，
+      不依赖 CSP。详见 docs/06安全与隐私.md。
+    -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' http: https: ws: wss:; object-src 'none'; base-uri 'self'">
     <meta name="description" content="提示词工坊 — 纯客户端 AI 提示词优化工具，数据仅存本机" />
     <title>提示词工坊 - AI 提示词优化工具</title>
   </head>

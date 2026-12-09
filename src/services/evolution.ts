@@ -2,15 +2,11 @@
 // 服务层纪律：不 import components/stores，不触网（出网仅由 store 用用户模型 chat）。docs/02 第 4 节
 import type { CustomRule, EvolutionContract, EvolutionEvidence, EvolutionSignal } from "../types";
 import { OPTIMIZE_RULES, PLACEHOLDER_DISCIPLINE } from "../constants/templates";
+import { uid } from "../utils/id";
 
 export const EVOLUTION_THRESHOLD = 5;
 export const EVIDENCE_LIMIT = 200;
 export const MIN_CONFIDENCE = 0.6;
-
-export function uid(): string {
-  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
-  return "id-" + Date.now() + "-" + Math.random().toString(36).slice(2);
-}
 
 /** 在线步：追加不可变证据（只传新对象，不改原数组/对象） */
 export function appendEvidence(
@@ -32,14 +28,25 @@ export function evaluateEvidence(evs: EvolutionEvidence[]): { signal: EvolutionS
   if (!evs.length) {
     return { signal: { outcome: "failure", perDimension: "无可用证据", evidenceRef: "", confidence: 0, failureType: "no-evidence" }, quality: 0 };
   }
-  let placeholderOk = 0, noLead = 0, noFence = 0;
+  let placeholderOk = 0, noLead = 0, noFence = 0, weakTruthCount = 0;
   const lead = /^(好的|当然|以下是|当然可以|这是)/;
-  for (const e of evs) {
-    const keys = [...e.sample.matchAll(/\{\{\s*([^{}]+?)\s*\}\}/g)].map((m) => m[1].trim());
-    const ok = keys.every((k) => e.optimized.includes("{{" + k + "}}") || e.optimized.includes("{{ " + k + " }}"));
+  for (const ev of evs) {
+    // P3-3：捕获时弱真值优先（第一层结果真值的本地客观近似）；无弱真值时评价期降级检查
+    let ok: boolean, noLeadOk: boolean, noFenceOk: boolean;
+    if (ev.weakTruth) {
+      weakTruthCount++;
+      ok = ev.weakTruth.placeholderPreserved;
+      noLeadOk = ev.weakTruth.noLeadingGuide;
+      noFenceOk = ev.weakTruth.noCodeFence;
+    } else {
+      const keys = [...ev.sample.matchAll(/\{\{\s*([^{}]+?)\s*\}\}/g)].map((m) => m[1].trim());
+      ok = keys.every((k) => ev.optimized.includes("{{" + k + "}}") || ev.optimized.includes("{{ " + k + " }}"));
+      noLeadOk = !lead.test(ev.optimized.trim());
+      noFenceOk = !ev.optimized.trim().startsWith("```");
+    }
     if (ok) placeholderOk++;
-    if (!lead.test(e.optimized.trim())) noLead++;
-    if (!e.optimized.trim().startsWith("```")) noFence++;
+    if (noLeadOk) noLead++;
+    if (noFenceOk) noFence++;
   }
   const n = evs.length;
   const deterministic = (placeholderOk + noLead + noFence) / (3 * n);
@@ -53,7 +60,7 @@ export function evaluateEvidence(evs: EvolutionEvidence[]): { signal: EvolutionS
   return {
     signal: {
       outcome,
-      perDimension: "真值=unknown(本地无外部真值);确定性=" + deterministic.toFixed(2) + ";rubric=" + quality.toFixed(2),
+      perDimension: "真值=" + (weakTruthCount === n ? "弱真值(捕获时客观检查 " + n + "/" + n + ")" : "unknown(本地无外部真值," + weakTruthCount + "/" + n + " 有弱真值)") + ";确定性=" + deterministic.toFixed(2) + ";rubric=" + quality.toFixed(2),
       evidenceRef: ref,
       confidence,
       failureType,
@@ -75,7 +82,12 @@ export function buildContract(ruleId: string, signal: EvolutionSignal): Evolutio
   };
 }
 
-/** 载体路由：Prompt/Skill 自然语言策略→最小增量 diff。保入口 id/name/group，只追加一段精炼策略。 */
+/**
+ * 载体路由：Prompt/Skill 自然语言策略→最小增量 diff。保入口 id/name/group，只追加一段精炼策略。
+ * 技术债（诚实标注）：当前 learned 段为固定的结构化策略模板 + 证据统计摘要，
+ * 不是从样本文本中训练/归纳出的新规则。真正的策略归纳属于后续版本（docs/09），
+ * 本实现的价值在「可证伪契约 + 双向测试 + 可逆发布」的闭环机制，而非模型学习能力。
+ */
 export function minimalDiff(base: CustomRule, samples: string[], signal: EvolutionSignal): CustomRule {
   const learned = [
     "【自动进化经验 · " + samples.length + " 条证据】",

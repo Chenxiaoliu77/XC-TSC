@@ -1,15 +1,16 @@
 <template>
   <div class="mask" @click.self="store.closeCompare()">
-    <div class="modal">
+    <div class="modal" ref="modalRef" role="dialog" aria-modal="true" aria-labelledby="cmp-title">
       <header class="head">
-        <h2>对比测试</h2>
-        <button ref="xBtn" class="x" @click="store.closeCompare()">×</button>
+        <h2 id="cmp-title">对比测试</h2>
+        <button class="x" aria-label="关闭对比测试" @click="store.closeCompare()">×</button>
       </header>
 
       <div class="body">
         <div class="ask">
-          <label>测试问题</label>
+          <label for="cmp-question">测试问题</label>
           <textarea
+            id="cmp-question"
             v-model="question"
             rows="3"
             placeholder="输入一个真实问题，将分别用原始提示词与优化后提示词请求模型"
@@ -36,12 +37,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { ref } from "vue";
 import { useAppStore } from "../stores/app";
+import { useDialogA11y } from "../composables/useDialogA11y";
 
 const store = useAppStore();
-const xBtn = ref<HTMLButtonElement | null>(null);
-onMounted(() => xBtn.value?.focus());
+const modalRef = ref<HTMLElement | null>(null);
+useDialogA11y(modalRef, () => store.closeCompare());
 const question = ref("");
 
 function run() {

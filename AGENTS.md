@@ -18,6 +18,8 @@
 8. [docs/07项目结构.md](docs/07项目结构.md) — 依赖最小集、文件树职责、命名规范
 9. [docs/08使用指南.md](docs/08使用指南.md) — 用户视角指南（应用内「使用指南」页文案来源）
 10. [docs/09迭代路线图.md](docs/09迭代路线图.md) — v1.x 方向与长期不做清单
+11. [docs/10部署运维.md](docs/10部署运维.md) — 构建/静态部署/HTTPS/备份恢复/故障排查
+12. [CHANGELOG.md](CHANGELOG.md) — 版本变更记录
 
 ## F-xx 标识对照表
 
@@ -41,7 +43,8 @@
 - `pnpm install` — 安装依赖
 - `pnpm run dev` — 本地开发（Vite）
 - `pnpm run typecheck` — vue-tsc --noEmit 类型检查（**改动后必跑**，NFR-5 门禁）
-- `pnpm run test` — Vitest 单测（crypto/optimizer/storage/evolution 等，30 用例）
+- `pnpm run test` — Vitest 单测（crypto/optimizer/storage/evolution 等，31 用例）
+- `pnpm run test:coverage` — 覆盖率报告（输出 coverage/，@vitest/coverage-v8）
 - `pnpm run build` — 构建纯静态产物到 dist/
 
 ## 硬性约束（改代码前必读）

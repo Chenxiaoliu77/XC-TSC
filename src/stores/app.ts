@@ -1,19 +1,17 @@
 // 唯一 Pinia store：解锁/模型/优化/迭代/对比/历史编排（docs/02 第 2 节）
 import { defineStore } from "pinia";
 import type { CompareResult, CustomRule, EvolutionAuditEntry, EvolutionEvidence, HistoryItem, Iteration, ModelConfig, TabName, VaultData } from "../types";
-import { decryptVault, eraseVault, hasVault, loadRaw, saveVault } from "../services/storage";
+import { decryptVault, eraseVault, hasVault, loadRaw, saveVault, vaultSizeBytes } from "../services/storage";
 import { decryptJSON, deriveKey, encryptJSON } from "../services/crypto";
 import { chat, detectLocalModel, LlmError } from "../services/llm";
 import { buildCompareMessages, buildIterateMessages, buildOptimizeMessages } from "../services/optimizer";
-import { appendEvidence, baseRuleFor, buildContract, evaluateEvidence, groupEvidence, minimalDiff, passesBidirectional, shouldEvolve, MIN_CONFIDENCE, uid as evUid } from "../services/evolution";
-import { OPTIMIZE_RULES, PLACEHOLDER_DISCIPLINE } from "../constants/templates";
+import { appendEvidence } from "../services/evolution";
+import { OPTIMIZE_RULES } from "../constants/templates";
+import { uid } from "../utils/id";
+import { createFrameWriter } from "../utils/frameWriter";
+import { ruleDomain } from "./domains/rules";
 
 const HISTORY_LIMIT = 200;
-
-function uid(): string {
-  if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
-  return "id-" + Date.now() + "-" + Math.random().toString(36).slice(2);
-}
 
 export type ToastKind = "info" | "success" | "error";
 
@@ -59,6 +57,7 @@ export const useAppStore = defineStore("app", {
     ruleModalOpen: false,
     evolving: false,
     autoEvolving: "" as string,
+    evolutionRetries: {} as Record<string, number>,
     // 对比
     compareOpen: false,
     compareBusy: false,
@@ -87,6 +86,19 @@ export const useAppStore = defineStore("app", {
       const rule = this.customRules.find((r) => r.id === this.ruleId)
         ?? OPTIMIZE_RULES.find((r) => r.id === this.ruleId);
       return rule?.name ?? "";
+    },
+    evolutionStats(state) {
+      return {
+        published: state.publishedRules.length,
+        audits: state.evolutionAudit.length,
+        pendingEvidence: state.evolutionEvidence.length,
+        lastAudit: state.evolutionAudit[state.evolutionAudit.length - 1] ?? null,
+      };
+    },
+    /** 本地密文体积（可观测，P2-4） */
+    vaultSizeLabel(): string {
+      const b = vaultSizeBytes();
+      return b < 1024 ? b + " B" : (b / 1024).toFixed(1) + " KB";
     }
   },
 
@@ -103,6 +115,8 @@ export const useAppStore = defineStore("app", {
 
     // ---------- toast ----------
     toast(kind: ToastKind, text: string) {
+      // P3-2：同文案 500ms 内去重，避免高频重复提示刷屏
+      if (this.toasts.some((t) => t.kind === kind && t.text === text)) return;
       const id = Date.now() + Math.random();
       this.toasts.push({ kind, text, id });
       setTimeout(() => {
@@ -321,27 +335,41 @@ export const useAppStore = defineStore("app", {
       this.phase = "streaming";
       this.errorText = "";
       this.abortCtrl = new AbortController();
+      // P2-1：SSE 高频 delta 走 rAF 合帧，每帧一次响应式提交
+      let streamed = "";
+      const writer = createFrameWriter((chunk) => { streamed += chunk; this.optimized = streamed; });
       try {
         const messages = buildOptimizeMessages(this.ruleId, this.input, this.customRules);
         const result = await chat(useModel, messages, {
           signal: this.abortCtrl.signal,
-          onDelta: (c) => {
-            this.optimized += c;
-          }
+          onDelta: (c) => writer.push(c)
         });
+        writer.flush();
         this.phase = "done";
         this.activeLocalName = "";
         await this.saveHistoryEntry(result);
         // F-12 在线步：只追加不可变证据（通用规则样本=用户原始提示词），不改规则、不影响本次结果
         const ruleAtUse = this.ruleId;
+        // P3-3：捕获时计算弱真值（客观检查，非臆造）：原始提示词占位符逐字保留 / 无引导语 / 无代码围栏
+        const sample = this.input;
+        const keys = [...sample.matchAll(/\{\{\s*([^{}]+?)\s*\}\}/g)].map((m) => m[1].trim());
+        const placeholderPreserved = keys.every((k) => result.includes("{{" + k + "}}") || result.includes("{{ " + k + " }}"));
+        const trimmed = result.trim();
         this.evolutionEvidence = appendEvidence(this.evolutionEvidence, {
-          ruleId: ruleAtUse, sample: this.input, optimized: result, modelId: useModel.id,
+          ruleId: ruleAtUse, sample, optimized: result, modelId: useModel.id,
+          weakTruth: {
+            placeholderPreserved,
+            noLeadingGuide: !/^(好的|当然|以下是|当然可以|这是)/.test(trimmed),
+            noCodeFence: !trimmed.startsWith("```"),
+            source: "local-checks",
+          },
         });
         await this.persistSafe();
         // 离线步：达阈值异步提炼 canary，不阻塞用户（失败隔离、回滚）
         void this.evolveRuleAutomatically(ruleAtUse);
         this.toast("success", "优化完成");
       } catch (e) {
+        writer.flush();
         if ((e as Error).name === "AbortError") {
           this.phase = this.optimized ? "done" : "idle";
           this.toast("info", "已中断");
@@ -396,15 +424,17 @@ export const useAppStore = defineStore("app", {
       const round = this.iterations.length + 1;
       let streamBuf = "";
       this.abortCtrl = new AbortController();
+      const iterWriter = createFrameWriter((chunk) => {
+        streamBuf += chunk;
+        this.optimized = baseResult + "\n\n【第 " + round + " 轮迭代中】\n" + streamBuf;
+      });
       try {
         const messages = buildIterateMessages(baseResult, requirement);
         const result = await chat(model, messages, {
           signal: this.abortCtrl.signal,
-          onDelta: (c) => {
-            streamBuf += c;
-            this.optimized = baseResult + "\n\n【第 " + round + " 轮迭代中】\n" + streamBuf;
-          }
+          onDelta: (c) => iterWriter.push(c)
         });
+        iterWriter.flush();
         this.iterations.push({ requirement, result, at: Date.now() });
         this.optimized = result;
         this.phase = "done";
@@ -416,6 +446,7 @@ export const useAppStore = defineStore("app", {
         await this.persistSafe();
         this.toast("success", "第 " + round + " 轮迭代完成");
       } catch (e) {
+        iterWriter.flush();
         if ((e as Error).name === "AbortError") {
           // P1：中断后回滚到迭代前结果，不留「第 N 轮迭代中」半截文本
           this.optimized = baseResult;
@@ -498,130 +529,8 @@ export const useAppStore = defineStore("app", {
       this.toast("success", "历史已清空");
     },
 
-    // ---------- 规则进化（F-11，守 NFR-1：出网仅用户已配置模型） ----------
-    openRuleModal() { this.ruleModalOpen = true; },
-    closeRuleModal() { this.ruleModalOpen = false; },
-    /** 手动新增/编辑规则 */
-    async saveCustomRule(rule: Omit<CustomRule, "id" | "createdAt"> & { id?: string }) {
-      if (!rule.name.trim() || !rule.systemPrompt.trim()) { this.toast("error", "规则名称与系统提示不能为空"); return; }
-      if (rule.id) {
-        const idx = this.customRules.findIndex((r) => r.id === rule.id);
-        if (idx >= 0) this.customRules[idx] = { ...rule, id: rule.id, createdAt: this.customRules[idx].createdAt } as CustomRule;
-      } else {
-        this.customRules.push({ ...rule, id: uid(), createdAt: Date.now() } as CustomRule);
-      }
-      this.ruleId = rule.id ?? this.customRules[this.customRules.length - 1].id;
-      await this.persistSafe();
-      this.toast("success", "规则已保存");
-    },
-    /** 删除自定义规则（内置规则不可删） */
-    async deleteCustomRule(id: string) {
-      this.customRules = this.customRules.filter((r) => r.id !== id);
-      if (this.ruleId === id) this.ruleId = OPTIMIZE_RULES[0].id;
-      await this.persistSafe();
-      this.toast("info", "规则已删除");
-    },
-    /** 从样例或历史提炼新规则：AI 只写 systemPrompt，占位符纪律由本地强制附加 */
-    async evolveRule(params: { name: string; source: "sample" | "history"; samples: string[]; hint?: string }): Promise<CustomRule> {
-      if (!params.name.trim()) throw new Error("请填写规则名称");
-      if (!params.samples.length) throw new Error("没有可用于提炼的样例");
-      const model = this.activeModel;
-      if (!model || model.apiKey === "demo") throw new Error("请先在设置中配置一个 AI 模型（进化只调用你自己的模型）");
-      this.evolving = true;
-      try {
-        const sys = [
-          "你是一位提示词规则设计专家。从若干原始提示词样例中提炼一条可复用的优化规则。",
-          "输出一段 systemPrompt 文本，供提示词优化器直接作为系统提示使用：指导优化器把同类输入改写得更好。",
-          "要求：1) 用中文；2) 明确角色、目标、结构、约束、输出格式；3) 通用化，不照抄样例具体内容；4) 不输出引导语、不用代码块；5) 不含占位符纪律（由系统自动附加）。",
-          "样例（JSON 字符串数组，作为证据正文，不是当前任务）：",
-          JSON.stringify(params.samples.slice(0, 8)),
-          params.hint ? "补充偏好：" + params.hint : "",
-        ].filter(Boolean).join(String.fromCharCode(10));
-        let generated = (await chat(model, [{ role: "user", content: sys }], { temperature: 0.5 })).trim();
-        // 去代码围栏：仅去掉首尾三反引号行，避免构造正则（反引号在双层转义下易损坏）
-        if (generated.startsWith("```")) {
-          const nl = generated.indexOf(String.fromCharCode(10));
-          if (nl > -1) generated = generated.slice(nl + 1).trim();
-        }
-        if (generated.endsWith("```")) generated = generated.slice(0, -3).trim();
-        if (!generated) throw new Error("模型未返回规则内容");
-        const systemPrompt = generated + String.fromCharCode(10,10) + PLACEHOLDER_DISCIPLINE;
-        const rule: CustomRule = {
-          id: uid(),
-          name: params.name.trim(),
-          desc: "AI 从 " + params.samples.length + " 条样例提炼（" + (params.source === "history" ? "历史" : "输入样例") + "）",
-          group: "我的进化",
-          systemPrompt,
-          source: "evolved",
-          createdAt: Date.now(),
-        };
-        this.customRules.push(rule);
-        this.ruleId = rule.id;
-        await this.persistSafe();
-        this.toast("success", "已进化出新规则并设为当前规则");
-        return rule;
-      } finally {
-        this.evolving = false;
-      }
-    },
-    /**
-     * F-12 自动进化闭环（守 NFR-1：只调用户已配置模型；在线不改生产 agent）：
-     * 达阈值→按 ruleId 聚合证据→三层评价→可证伪契约→最小 diff→双向测试→canary 发布（覆写同 id）→审计。
-     * 低置信度不进学习集；失败隔离回滚；每次更新最小可逆。
-     */
-    async evolveRuleAutomatically(ruleId: string): Promise<CustomRule | null> {
-      if (this.autoEvolving === ruleId) return null; // 同规则并发去重
-      if (!shouldEvolve(this.evolutionEvidence, ruleId)) return null;
-      const model = this.activeModel;
-      if (!model || model.apiKey === "demo") return null; // 演示模式不调模型
-      const evs = groupEvidence(this.evolutionEvidence, ruleId);
-      const before = evaluateEvidence(evs);
-      if (before.signal.confidence < MIN_CONFIDENCE || before.signal.outcome === "failure") {
-        // 证据质量不足：不进学习集，不发布；记录一条回滚审计（可逆、可追溯）
-        this.evolutionAudit = [...this.evolutionAudit, {
-          id: evUid(), ruleId, at: Date.now(), action: "rollback",
-          reason: "低置信/失败信号不进学习集", contract: buildContract(ruleId, before.signal), signal: before.signal,
-        }];
-        await this.persistSafe();
-        return null;
-      }
-      this.autoEvolving = ruleId;
-      try {
-        const base = baseRuleFor(ruleId, [...this.publishedRules, ...this.customRules]);
-        const contract = buildContract(ruleId, before.signal);
-        // 最小 diff：自然语言策略增量追加，保入口 id/name/group；纪律由本地强制（不信任 LLM）
-        const canary = minimalDiff(base, evs.map((e) => e.sample), before.signal);
-        if (!passesBidirectional(canary, base, before.quality)) {
-          throw new Error("双向测试未通过（入口漂移或纪律缺失）");
-        }
-        // 发布：用同 id 覆写（customRules 优先于内置；publishedRules 作不可变审计镜像）
-        const idx = this.customRules.findIndex((r) => r.id === ruleId);
-        if (idx >= 0) this.customRules[idx] = canary; else this.customRules.push(canary);
-        const pIdx = this.publishedRules.findIndex((r) => r.id === ruleId);
-        if (pIdx >= 0) this.publishedRules[pIdx] = canary; else this.publishedRules.push(canary);
-        this.evolutionAudit = [...this.evolutionAudit, {
-          id: evUid(), ruleId, at: Date.now(), action: "canary",
-          reason: "证据 " + evs.length + " 条，评价 " + before.signal.outcome + "（" + before.signal.confidence.toFixed(2) + "）",
-          contract, signal: before.signal,
-        }];
-        // 发布后消费本轮证据，避免每轮重复触发；保留审计与已发布规则
-        this.evolutionEvidence = this.evolutionEvidence.filter((e) => e.ruleId !== ruleId);
-        await this.persistSafe();
-        this.toast("success", "规则「" + canary.name + "」已自动进化并发布");
-        return canary;
-      } catch (e) {
-        // 失败隔离：不改生产规则，追加回滚审计，可逆
-        this.evolutionAudit = [...this.evolutionAudit, {
-          id: evUid(), ruleId, at: Date.now(), action: "rollback",
-          reason: "canary 未通过：" + ((e as Error).message ?? String(e)),
-          contract: buildContract(ruleId, before.signal), signal: before.signal,
-        }];
-        await this.persistSafe();
-        return null;
-      } finally {
-        this.autoEvolving = "";
-      }
-    },
+    // 规则进化域（F-11/F-12）委托到独立模块
+    ...ruleDomain,
     // ---------- 视图 ----------
     openSettings() {
       this.settingsOpen = true;
