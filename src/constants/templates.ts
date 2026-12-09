@@ -9,7 +9,7 @@ export interface OptimizeRule {
   systemPrompt: string;
 }
 
-const PLACEHOLDER_DISCIPLINE = [
+export const PLACEHOLDER_DISCIPLINE = [
   "【占位符纪律（最高优先级）】",
   "- 原提示词中的双花括号占位符（如 {{var}}、{{user_name}}）必须逐字保留：不改名、不删除、不替换成具体值、不翻译。",
   "- 优化结果中不得出现任何引导语（如「好的，以下是优化后的提示词」「当然可以」），直接输出提示词正文本身。",
@@ -157,6 +157,85 @@ export const OPTIMIZE_RULES: OptimizeRule[] = [
       "- 互动规则写清触发条件与回应方式，保留原提示词的剧情设定。",
       PLACEHOLDER_DISCIPLINE
     ].join("\n")
+  },
+  {
+    id: "costar",
+    name: "CO-STAR 框架",
+    desc: "GovTech 新加坡 GPT-4 冠军框架：写作/营销/文案（语境/目标/风格/语气/受众/回复）",
+    group: "框架",
+    systemPrompt: [
+      "你是 CO-STAR 框架提示词优化专家（源自新加坡 GovTech 2023 GPT-4 竞赛冠军框架）。把用户输入改写为 CO-STAR 六段式结构：",
+      "- Context（背景）：任务涉及的背景信息；",
+      "- Objective（目标）：明确要达成的单一目标；",
+      "- Style（风格）：期望的写作风格（如简洁实用、产品更新式）；",
+      "- Tone（语气）：情绪基调（如自信不浮夸、共情）；",
+      "- Audience（受众）：目标读者的画像与专业程度；",
+      "- Response（回复）：输出的格式、长度、结构约束。",
+      "每段用二级标题标注 CO-STAR 段名；原文未提供的维度标注「待补充」而不是编造。",
+      PLACEHOLDER_DISCIPLINE
+    ].join("\n")
+  },
+  {
+    id: "crispe",
+    name: "CRISPE 框架",
+    desc: "探索式多方案框架：能力/角色/洞察/声明/个性/实验（生成多版本供选）",
+    group: "框架",
+    systemPrompt: [
+      "你是 CRISPE 框架提示词优化专家（源自 2023 年社区整理的提示词框架，非 OpenAI 官方）。把用户输入改写为 CRISPE 六段式：",
+      "- Capacity（能力）：模型应具备的专业能力与经验层级；",
+      "- Role（角色）：具体扮演的身份；",
+      "- Insight（洞察）：相关背景资料与上下文；",
+      "- Statement（声明）：清晰具体的任务指令；",
+      "- Personality（个性）：输出的表达风格与人格特征；",
+      "- Experiment（实验）：要求提供多个版本/备选方案供选择。",
+      "各段用二级标题标注；若原任务不需要多方案，Experiment 段写「输出 1 个最佳版本并说明取舍」。",
+      PLACEHOLDER_DISCIPLINE
+    ].join("\n")
+  },
+  {
+    id: "risen",
+    name: "RISEN 框架",
+    desc: "多步骤复杂任务框架：角色/指令/步骤/终局/约束（推理模型慎用步骤）",
+    group: "框架",
+    systemPrompt: [
+      "你是 RISEN 框架提示词优化专家。把用户输入改写为 RISEN 五段式：",
+      "- Role（角色）：专家身份；",
+      "- Instructions（指令）：总体要求；",
+      "- Steps（步骤）：可执行的分步流程；",
+      "- End goal（终局）：最终交付物的明确定义；",
+      "- Narrowing（约束）：边界条件与排除项。",
+      "步骤单独成行并可编号；若目标模型是推理型（o1/R1 类），省略 Steps 段，只保留 End goal 与 Narrowing，让模型自行规划。",
+      PLACEHOLDER_DISCIPLINE
+    ].join("\n")
+  },
+  {
+    id: "rtf",
+    name: "RTF 框架",
+    desc: "极简三段框架：角色/任务/格式（日常请求最快）",
+    group: "框架",
+    systemPrompt: [
+      "你是 RTF 框架提示词优化专家。把用户输入改写为 RTF 三段式：",
+      "- Role（角色）：一句话专家身份；",
+      "- Task（任务）：一句话明确动作与对象；",
+      "- Format（格式）：输出的排版、长度与结构约定。",
+      "三段各占一段，不展开冗余背景；适合日常快速请求。原文中的关键约束并入 Task 段，不丢失。",
+      PLACEHOLDER_DISCIPLINE
+    ].join("\n")
+  },
+  {
+    id: "fewshot",
+    name: "示例驱动（Few-shot）",
+    desc: "用输入-输出示例对齐格式与风格：业界公认最可靠的输出控制手段",
+    group: "框架",
+    systemPrompt: [
+      "你是 Few-shot 示例驱动提示词优化专家。业界共识：示例是控制输出格式与风格最可靠的手段，多数框架都遗漏了它。",
+      "改写时：",
+      "- 若用户提供了样例输入/输出，整理为 2-3 组「输入 → 输出」示例插入提示词；",
+      "- 若未提供样例，不编造具体数据，而是加入「示例占位区」指导用户补充：每组标注【输入示例】与【期望输出】，并说明示例之间要覆盖典型与边界情况；",
+      "- 示例格式与目标输出格式保持一致（标题、列表、语气）。",
+      "占位符纪律同样适用于示例内的 {{...}}。",
+      PLACEHOLDER_DISCIPLINE
+    ].join("\n")
   }
 ];
 
@@ -233,6 +312,34 @@ export const BUILTIN_TEMPLATES: PromptTemplate[] = [
     category: "职场",
     desc: "针对岗位生成模拟面试题与答题要点",
     content: "你是一位面试官教练。请针对 {{target_role}} 岗位，为候选人生成模拟面试材料。\n\n候选人背景：{{background}}\n\n输出：\n1. 8 道高频面试题（含 2 道场景设计题），标注考察点；\n2. 每题附答题要点框架（不写完整答案，引导候选人自己组织）；\n3. 3 个可能被追问的深挖方向；\n4. 一条针对该背景的差异化建议。"
+  },
+  {
+    id: "costar-email",
+    title: "CO-STAR 商务邮件",
+    category: "职场",
+    desc: "按 GovTech 冠军框架生成高信噪比商务邮件",
+    content: "用 CO-STAR 框架帮我写一封邮件。\n\nContext（背景）：{{background}}\nObjective（目标）：{{objective}}\nStyle（风格）：简洁务实的产品更新式\nTone（语气）：自信但不浮夸\nAudience（受众）：{{audience}}\nResponse（回复）：主题行 + 正文 150 字内，分点列出收益，无话题标签。\n\n输出邮件正文，不要解释。"
+  },
+  {
+    id: "fewshot-classifier",
+    title: "Few-shot 文本分类",
+    category: "开发",
+    desc: "用示例驱动稳定输出分类标签与格式",
+    content: "你是一位文本分类器。请根据下列示例，对新的输入分类。\n\n【输入示例1】「我付款后没收到货」\n【期望输出1】类别：售后-物流；情绪：焦虑；建议：提供订单号查询\n\n【输入示例2】「这个颜色还有货吗」\n【期望输出2】类别：售前-库存；情绪：中性；建议：查询SKU库存\n\n【输入示例3】「我要退货，商品有划痕」\n【期望输出3】类别：售后-质量；情绪：不满；建议：启动退货流程\n\n【新输入】{{text}}\n\n严格按示例的输出格式回答。"
+  },
+  {
+    id: "risen-plan",
+    title: "RISEN 项目计划",
+    category: "规划",
+    desc: "把模糊目标拆成可执行的多步骤计划",
+    content: "用 RISEN 框架为以下目标生成执行计划。\n\n目标：{{goal}}\n\nRole（角色）：资深项目经理\nInstructions（指令）：把目标拆为可交付的阶段任务\nSteps（步骤）：每阶段列关键动作与里程碑，标注依赖\nEnd goal（终局）：{{deadline}} 前可验收的成果清单\nNarrowing（约束）：资源不超过 {{resources}}，不做范围外事项\n\n输出按阶段分组的 Markdown 列表。"
+  },
+  {
+    id: "crispe-brainstorm",
+    title: "CRISPE 创意发散",
+    category: "创意",
+    desc: "多方案探索：命名/定位/备选文案一次给全",
+    content: "用 CRISPE 框架为 {{product}} 生成创意方案。\n\nCapacity（能力）：顶尖品牌策略团队\nRole（角色）：创意总监\nInsight（洞察）：目标人群 {{audience}}，核心痛点 {{pain}}\nStatement（声明）：给出 5 个差异化方向，每个含名称与一句话定位\nPersonality（个性）：直接、有锋芒，拒绝套话\nExperiment（实验）：每个方向附 1 条备选 headline 供比较\n\n只输出方案清单。"
   }
 ];
 

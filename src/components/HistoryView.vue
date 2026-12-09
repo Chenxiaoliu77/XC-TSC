@@ -142,7 +142,7 @@ async function exportEnc() {
     try {
       const text = await f.text();
       const r = await store.importEncrypted(text);
-      store.toast("success", "导入完成：历史 +" + r.history + " 条，模型 +" + r.models + " 个");
+      store.toast("success", "导入完成：历史 +" + r.history + " 条，模型 +" + r.models + " 个，规则 +" + (r.rules ?? 0) + " 条");
     } catch (e) {
       const msg = (e as Error).message ?? String(e);
       store.toast("error", msg === "InvalidPassphrase" ? "导入失败：口令不一致，无法解密" : "导入失败：" + msg);

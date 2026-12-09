@@ -9,7 +9,7 @@
 ## 文档阅读顺序（新会话/新协作者按此顺序读）
 
 1. [docs/00参考项目分析.md](docs/00参考项目分析.md) — 参考项目档案、核心数据流与模板纪律、保留/移除/新增决策（一切取舍的事实来源）
-2. [docs/01需求规格.md](docs/01需求规格.md) — F-01…F-10 功能需求、NFR 非功能需求、非目标清单
+2. [docs/01需求规格.md](docs/01需求规格.md) — F-01…F-11 功能需求、NFR 非功能需求、非目标清单
 3. [docs/02架构设计.md](docs/02架构设计.md) — 四层架构、与参考项目逐项对照表、模块边界纪律
 4. [docs/03数据模型与存储.md](docs/03数据模型与存储.md) — 类型定义、加密 Vault 存储设计
 5. [docs/04核心流程设计.md](docs/04核心流程设计.md) — 优化/迭代/对比流程、错误分级、状态机
@@ -33,6 +33,7 @@
 | F-08 | 使用指南 | src/components/GuideView.vue（文案源 = docs/08） |
 | F-09 | 输入辅助 | OptimizeView.vue（字数/复制/清空/示例载入） |
 | F-10 | 流式输出 | src/services/llm.ts（SSE 解析 + AbortController 中断） |
+| F-11 | 规则进化 | src/components/RuleModal.vue + src/stores/app.ts（evolveRule）+ src/constants/templates.ts（权威框架规则） |
 
 ## 常用命令
 

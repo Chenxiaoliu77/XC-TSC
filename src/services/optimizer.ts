@@ -1,14 +1,18 @@
 // 消息构造（无状态纯函数）— docs/04 第 1/2/4 节；规则与迭代模板来自 constants/templates.ts
 import type { ChatMessage, HistoryItem, Iteration } from "../types";
 import { ITERATE_SYSTEM, OPTIMIZE_RULES } from "../constants/templates";
+import type { CustomRule } from "../types";
 
-export function findRule(id: string) {
-  return OPTIMIZE_RULES.find((r) => r.id === id) ?? OPTIMIZE_RULES[0];
+/** 查找规则：自定义/进化规则优先，其次内置（F-11） */
+export function findRule(id: string, customRules: CustomRule[] = []) {
+  return customRules.find((r) => r.id === id)
+    ?? OPTIMIZE_RULES.find((r) => r.id === id)
+    ?? OPTIMIZE_RULES[0];
 }
 
 /** 一键优化消息：system=规则模板，user=输入包装（docs/04 第 1 节 ②） */
-export function buildOptimizeMessages(ruleId: string, input: string): ChatMessage[] {
-  const rule = findRule(ruleId);
+export function buildOptimizeMessages(ruleId: string, input: string, customRules: CustomRule[] = []): ChatMessage[] {
+  const rule = findRule(ruleId, customRules);
   return [
     { role: "system", content: rule.systemPrompt },
     { role: "user", content: "请优化以下提示词：\n\n" + input }

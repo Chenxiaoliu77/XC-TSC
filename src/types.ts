@@ -37,6 +37,17 @@ export interface HistoryItem {
   createdAt: number;
 }
 
+/** 自定义/进化规则（F-11）：落库于 Vault，明文仅内存 */
+export interface CustomRule {
+  id: string;
+  name: string;
+  desc: string;
+  group: string;
+  systemPrompt: string;
+  source: "manual" | "evolved";
+  createdAt: number;
+}
+
 /** Vault 落库形态（加密前明文结构） */
 export interface VaultData {
   version: 1;
@@ -44,6 +55,8 @@ export interface VaultData {
   history: HistoryItem[];
   /** 无 AI 模型（内置演示）开关（可选字段：旧密文缺省视为 false，version 不升） */
   demoMode?: boolean;
+  /** 自定义/进化规则（可选字段：旧密文缺省视为 []，version 不升） */
+  customRules?: CustomRule[];
 }
 
 /** Vault 密文信封 */

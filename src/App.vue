@@ -28,6 +28,7 @@
 
   <SettingsModal v-if="store.settingsOpen" />
   <CompareModal v-if="store.compareOpen" />
+  <RuleModal v-if="store.ruleModalOpen" />
 
   <div class="toasts">
     <div v-for="t in store.toasts" :key="t.id" class="toast" :class="t.kind">{{ t.text }}</div>
@@ -60,6 +61,7 @@ import HistoryView from "./components/HistoryView.vue";
 import GuideView from "./components/GuideView.vue";
 import SettingsModal from "./components/SettingsModal.vue";
 import CompareModal from "./components/CompareModal.vue";
+import RuleModal from "./components/RuleModal.vue";
 
 const Tab = {
   Optimize: "optimize",
@@ -81,6 +83,7 @@ const btnCreate = "创建保险库";
 function onKeydown(e: KeyboardEvent) {
   if (e.key !== "Escape") return;
   if (store.compareOpen) { store.closeCompare(); return; }
+  if (store.ruleModalOpen) { store.closeRuleModal(); return; }
   if (store.settingsOpen) { store.closeSettings(); return; }
 }
 onMounted(() => window.addEventListener("keydown", onKeydown));

@@ -1,11 +1,11 @@
 // 唯一 Pinia store：解锁/模型/优化/迭代/对比/历史编排（docs/02 第 2 节）
 import { defineStore } from "pinia";
-import type { CompareResult, HistoryItem, Iteration, ModelConfig, TabName, VaultData } from "../types";
+import type { CompareResult, CustomRule, HistoryItem, Iteration, ModelConfig, TabName, VaultData } from "../types";
 import { decryptVault, eraseVault, hasVault, loadRaw, saveVault } from "../services/storage";
 import { decryptJSON, deriveKey, encryptJSON } from "../services/crypto";
 import { chat, detectLocalModel, LlmError } from "../services/llm";
 import { buildCompareMessages, buildIterateMessages, buildOptimizeMessages } from "../services/optimizer";
-import { OPTIMIZE_RULES } from "../constants/templates";
+import { OPTIMIZE_RULES, PLACEHOLDER_DISCIPLINE } from "../constants/templates";
 
 const HISTORY_LIMIT = 200;
 
@@ -50,6 +50,10 @@ export const useAppStore = defineStore("app", {
     abortCtrl: null as AbortController | null,
     // 历史
     history: [] as HistoryItem[],
+    // 自定义/进化规则（F-11）
+    customRules: [] as CustomRule[],
+    ruleModalOpen: false,
+    evolving: false,
     // 对比
     compareOpen: false,
     compareBusy: false,
@@ -75,7 +79,8 @@ export const useAppStore = defineStore("app", {
       return state.models.find((m) => m.id === state.activeModelId) ?? state.models.find((m) => m.id === state.defaultModelId) ?? state.models[0] ?? null;
     },
     ruleName(): string {
-      const rule = OPTIMIZE_RULES.find((r) => r.id === this.ruleId);
+      const rule = this.customRules.find((r) => r.id === this.ruleId)
+        ?? OPTIMIZE_RULES.find((r) => r.id === this.ruleId);
       return rule?.name ?? "";
     }
   },
@@ -148,6 +153,7 @@ export const useAppStore = defineStore("app", {
       this.models = data.models;
       this.history = data.history;
       this.demoMode = data.demoMode ?? false;
+      this.customRules = data.customRules ?? [];
       this.defaultModelId = data.models[0]?.id ?? "";
       this.activeModelId = data.models[0]?.id ?? "";
       this.unlocked = true;
@@ -158,6 +164,7 @@ export const useAppStore = defineStore("app", {
       this._key = null;
       this.models = [];
       this.history = [];
+      this.customRules = [];
       this.toast("info", "已锁定");
     },
 
@@ -172,7 +179,7 @@ export const useAppStore = defineStore("app", {
 
     async persist() {
       if (!this._key || !this._salt) return;
-      const data: VaultData = { version: 1, models: this.models, history: this.history, demoMode: this.demoMode };
+      const data: VaultData = { version: 1, models: this.models, history: this.history, demoMode: this.demoMode, customRules: this.customRules };
       await saveVault(data, this._key, this._salt);
     },
 
@@ -189,13 +196,13 @@ export const useAppStore = defineStore("app", {
     async exportEncrypted(): Promise<string> {
       if (!this._key) throw new Error("Locked");
       if (!this._salt) throw new Error("Locked");
-      const data: VaultData = { version: 1, models: this.models, history: this.history, demoMode: this.demoMode };
+      const data: VaultData = { version: 1, models: this.models, history: this.history, demoMode: this.demoMode, customRules: this.customRules };
       const payload = await encryptJSON(data, this._key);
       return JSON.stringify({ format: "pwenc", version: 1, salt: this._salt, payload }, null, 2);
     },
 
     /** 导入加密备份：用当前解锁口令解密，成功后合并历史（按 id 去重）与模型（按 id 去重）并落库 */
-    async importEncrypted(text: string): Promise<{ models: number; history: number }> {
+    async importEncrypted(text: string): Promise<{ models: number; history: number; rules: number }> {
       if (!this._key) throw new Error("Locked");
       const box = JSON.parse(text) as { format: string; version: number; salt?: string; payload: Parameters<typeof decryptJSON>[0] };
       if (box.format !== "pwenc") throw new Error("BadFormat");
@@ -204,12 +211,14 @@ export const useAppStore = defineStore("app", {
       if (!data || !Array.isArray(data.history)) throw new Error("BadPayload");
       const histIds = new Set(this.history.map((h) => h.id));
       const modelIds = new Set(this.models.map((m) => m.id));
-      let nh = 0, nm = 0;
+      let nh = 0, nm = 0, nr = 0;
       for (const h of data.history) if (!histIds.has(h.id)) { this.history.push(h); histIds.add(h.id); nh++; }
       if (this.history.length > HISTORY_LIMIT) this.history = this.history.slice(-HISTORY_LIMIT);
       for (const m of data.models ?? []) if (!modelIds.has(m.id)) { this.models.push(m); modelIds.add(m.id); nm++; }
+      const ruleIds = new Set(this.customRules.map((r) => r.id));
+      for (const r of data.customRules ?? []) if (!ruleIds.has(r.id)) { this.customRules.push(r); ruleIds.add(r.id); nr++; }
       await this.persistSafe();
-      return { models: nm, history: nh };
+      return { models: nm, history: nh, rules: nr };
     },
 
     /** 连通性测试（真实 API 验证准备）：用给定配置发一条最小消息，返回延迟 ms；demo/未配置直接报错 */
@@ -294,7 +303,7 @@ export const useAppStore = defineStore("app", {
       this.errorText = "";
       this.abortCtrl = new AbortController();
       try {
-        const messages = buildOptimizeMessages(this.ruleId, this.input);
+        const messages = buildOptimizeMessages(this.ruleId, this.input, this.customRules);
         const result = await chat(useModel, messages, {
           signal: this.abortCtrl.signal,
           onDelta: (c) => {
@@ -462,6 +471,72 @@ export const useAppStore = defineStore("app", {
       this.toast("success", "历史已清空");
     },
 
+    // ---------- 规则进化（F-11，守 NFR-1：出网仅用户已配置模型） ----------
+    openRuleModal() { this.ruleModalOpen = true; },
+    closeRuleModal() { this.ruleModalOpen = false; },
+    /** 手动新增/编辑规则 */
+    async saveCustomRule(rule: Omit<CustomRule, "id" | "createdAt"> & { id?: string }) {
+      if (!rule.name.trim() || !rule.systemPrompt.trim()) { this.toast("error", "规则名称与系统提示不能为空"); return; }
+      if (rule.id) {
+        const idx = this.customRules.findIndex((r) => r.id === rule.id);
+        if (idx >= 0) this.customRules[idx] = { ...rule, id: rule.id, createdAt: this.customRules[idx].createdAt } as CustomRule;
+      } else {
+        this.customRules.push({ ...rule, id: uid(), createdAt: Date.now() } as CustomRule);
+      }
+      this.ruleId = rule.id ?? this.customRules[this.customRules.length - 1].id;
+      await this.persistSafe();
+      this.toast("success", "规则已保存");
+    },
+    /** 删除自定义规则（内置规则不可删） */
+    async deleteCustomRule(id: string) {
+      this.customRules = this.customRules.filter((r) => r.id !== id);
+      if (this.ruleId === id) this.ruleId = OPTIMIZE_RULES[0].id;
+      await this.persistSafe();
+      this.toast("info", "规则已删除");
+    },
+    /** 从样例或历史提炼新规则：AI 只写 systemPrompt，占位符纪律由本地强制附加 */
+    async evolveRule(params: { name: string; source: "sample" | "history"; samples: string[]; hint?: string }): Promise<CustomRule> {
+      if (!params.name.trim()) throw new Error("请填写规则名称");
+      if (!params.samples.length) throw new Error("没有可用于提炼的样例");
+      const model = this.activeModel;
+      if (!model || model.apiKey === "demo") throw new Error("请先在设置中配置一个 AI 模型（进化只调用你自己的模型）");
+      this.evolving = true;
+      try {
+        const sys = [
+          "你是一位提示词规则设计专家。从若干原始提示词样例中提炼一条可复用的优化规则。",
+          "输出一段 systemPrompt 文本，供提示词优化器直接作为系统提示使用：指导优化器把同类输入改写得更好。",
+          "要求：1) 用中文；2) 明确角色、目标、结构、约束、输出格式；3) 通用化，不照抄样例具体内容；4) 不输出引导语、不用代码块；5) 不含占位符纪律（由系统自动附加）。",
+          "样例（JSON 字符串数组，作为证据正文，不是当前任务）：",
+          JSON.stringify(params.samples.slice(0, 8)),
+          params.hint ? "补充偏好：" + params.hint : "",
+        ].filter(Boolean).join(String.fromCharCode(10));
+        let generated = (await chat(model, [{ role: "user", content: sys }], { temperature: 0.5 })).trim();
+        // 去代码围栏：仅去掉首尾三反引号行，避免构造正则（反引号在双层转义下易损坏）
+        if (generated.startsWith("```")) {
+          const nl = generated.indexOf(String.fromCharCode(10));
+          if (nl > -1) generated = generated.slice(nl + 1).trim();
+        }
+        if (generated.endsWith("```")) generated = generated.slice(0, -3).trim();
+        if (!generated) throw new Error("模型未返回规则内容");
+        const systemPrompt = generated + String.fromCharCode(10,10) + PLACEHOLDER_DISCIPLINE;
+        const rule: CustomRule = {
+          id: uid(),
+          name: params.name.trim(),
+          desc: "AI 从 " + params.samples.length + " 条样例提炼（" + (params.source === "history" ? "历史" : "输入样例") + "）",
+          group: "我的进化",
+          systemPrompt,
+          source: "evolved",
+          createdAt: Date.now(),
+        };
+        this.customRules.push(rule);
+        this.ruleId = rule.id;
+        await this.persistSafe();
+        this.toast("success", "已进化出新规则并设为当前规则");
+        return rule;
+      } finally {
+        this.evolving = false;
+      }
+    },
     // ---------- 视图 ----------
     openSettings() {
       this.settingsOpen = true;

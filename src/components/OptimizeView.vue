@@ -14,6 +14,7 @@
                 <option v-for="r in g.rules" :key="r.id" :value="r.id">{{ r.name }}</option>
               </optgroup>
             </select>
+            <button class="btn ghost sm" title="管理与进化规则" @click="store.openRuleModal()">⚙ 规则进化</button>
           </div>
         </div>
         <div class="ta-frame">
@@ -131,7 +132,8 @@ const iterReq = ref("");
 /** 规则按 group 归组（保持 OPTIMIZE_RULES 原序），供下拉 optgroup 展示 */
 const RULE_GROUPS = computed(() => {
   const groups: { name: string; rules: OptimizeRule[] }[] = [];
-  for (const r of OPTIMIZE_RULES) {
+  const all: OptimizeRule[] = [...OPTIMIZE_RULES, ...store.customRules];
+  for (const r of all) {
     let g = groups.find((x) => x.name === r.group);
     if (!g) {
       g = { name: r.group, rules: [] };
