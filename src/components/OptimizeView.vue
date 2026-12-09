@@ -20,7 +20,8 @@
           <textarea
             v-model="store.input"
             class="ta"
-            placeholder="请输入您需要优化的提示词内容..."
+            placeholder="请输入您需要优化的提示词内容...（Ctrl+Enter 快速优化）"
+            @keydown.ctrl.enter.prevent="!busy && store.startOptimize()"
           ></textarea>
         </div>
         <div class="ops">
@@ -81,7 +82,8 @@
         <textarea
           v-model="iterReq"
           class="ta iter-ta"
-          placeholder="例如：再简洁一点 / 用 Markdown 列表输出 / 补充输出格式要求…"
+          placeholder="例如：再简洁一点 / 用 Markdown 列表输出 / 补充输出格式要求…（Ctrl+Enter 快速迭代）"
+          @keydown.ctrl.enter.prevent="!iterBusy && goIterate()"
         ></textarea>
       </div>
       <div class="ops">

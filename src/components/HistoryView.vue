@@ -4,7 +4,10 @@
       <span class="count">共 {{ store.history.length }} 条</span>
       <span class="toolbar-ops">
         <button v-if="store.history.length" class="btn ghost" @click="exportHistory">⬇ 导出 JSON</button>
+        <button v-if="store.unlocked" class="btn ghost" @click="exportEnc">🔐 加密导出</button>
+        <button v-if="store.unlocked" class="btn ghost" @click="fileInput?.click()">🔓 加密导入</button>
         <button v-if="store.history.length" class="btn danger-ghost" @click="confirmClear">清空全部</button>
+        <input ref="fileInput" type="file" accept=".pwenc,application/json" style="display:none" @change="importEnc" />
       </span>
     </div>
     <p v-if="!store.history.length" class="empty">暂无历史记录，去优化第一条提示词吧</p>
@@ -66,6 +69,7 @@ import type { HistoryItem } from "../types";
 
 const store = useAppStore();
 const viewItem = ref<HistoryItem | null>(null);
+const fileInput = ref<HTMLInputElement | null>(null);
 
 function onEsc(e: KeyboardEvent) {
   if (e.key === "Escape" && viewItem.value) viewItem.value = null;
@@ -112,7 +116,40 @@ function exportHistory() {
     URL.revokeObjectURL(url);
   }
 
-function confirmClear() {
+async function exportEnc() {
+    try {
+      const text = await store.exportEncrypted();
+      const blob = new Blob([text], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "prompt-workshop-encrypted-" + new Date().toISOString().slice(0, 10) + ".pwenc";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      store.toast("success", "已导出加密备份（当前口令可解）");
+    } catch (e) {
+      store.toast("error", "导出失败：" + ((e as Error).message ?? String(e)));
+    }
+  }
+
+  async function importEnc(ev: Event) {
+    const input = ev.target as HTMLInputElement;
+    const f = input.files?.[0];
+    input.value = "";
+    if (!f) return;
+    try {
+      const text = await f.text();
+      const r = await store.importEncrypted(text);
+      store.toast("success", "导入完成：历史 +" + r.history + " 条，模型 +" + r.models + " 个");
+    } catch (e) {
+      const msg = (e as Error).message ?? String(e);
+      store.toast("error", msg === "InvalidPassphrase" ? "导入失败：口令不一致，无法解密" : "导入失败：" + msg);
+    }
+  }
+
+  function confirmClear() {
   if (window.confirm("确定清空全部历史记录吗？此操作不可恢复。")) {
     store.clearHistory();
   }

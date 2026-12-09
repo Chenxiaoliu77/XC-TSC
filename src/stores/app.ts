@@ -2,7 +2,7 @@
 import { defineStore } from "pinia";
 import type { CompareResult, HistoryItem, Iteration, ModelConfig, TabName, VaultData } from "../types";
 import { decryptVault, eraseVault, hasVault, loadRaw, saveVault } from "../services/storage";
-import { deriveKey } from "../services/crypto";
+import { decryptJSON, deriveKey, encryptJSON } from "../services/crypto";
 import { chat, detectLocalModel, LlmError } from "../services/llm";
 import { buildCompareMessages, buildIterateMessages, buildOptimizeMessages } from "../services/optimizer";
 import { OPTIMIZE_RULES } from "../constants/templates";
@@ -183,6 +183,41 @@ export const useAppStore = defineStore("app", {
       } catch (e) {
         this.toast("error", "本地保存失败：" + ((e as Error).message ?? String(e)));
       }
+    },
+
+    /** 加密导出全量数据（历史+模型配置）：用当前解锁口令派生的 key 加密，口令不同不可解（docs/09 v1.3） */
+    async exportEncrypted(): Promise<string> {
+      if (!this._key) throw new Error("Locked");
+      if (!this._salt) throw new Error("Locked");
+      const data: VaultData = { version: 1, models: this.models, history: this.history, demoMode: this.demoMode };
+      const payload = await encryptJSON(data, this._key);
+      return JSON.stringify({ format: "pwenc", version: 1, salt: this._salt, payload }, null, 2);
+    },
+
+    /** 导入加密备份：用当前解锁口令解密，成功后合并历史（按 id 去重）与模型（按 id 去重）并落库 */
+    async importEncrypted(text: string): Promise<{ models: number; history: number }> {
+      if (!this._key) throw new Error("Locked");
+      const box = JSON.parse(text) as { format: string; version: number; salt?: string; payload: Parameters<typeof decryptJSON>[0] };
+      if (box.format !== "pwenc") throw new Error("BadFormat");
+      if (box.salt && this._salt && box.salt !== this._salt) throw new Error("SaltMismatch");
+      const data = await decryptJSON<VaultData>(box.payload, this._key);
+      if (!data || !Array.isArray(data.history)) throw new Error("BadPayload");
+      const histIds = new Set(this.history.map((h) => h.id));
+      const modelIds = new Set(this.models.map((m) => m.id));
+      let nh = 0, nm = 0;
+      for (const h of data.history) if (!histIds.has(h.id)) { this.history.push(h); histIds.add(h.id); nh++; }
+      if (this.history.length > HISTORY_LIMIT) this.history = this.history.slice(-HISTORY_LIMIT);
+      for (const m of data.models ?? []) if (!modelIds.has(m.id)) { this.models.push(m); modelIds.add(m.id); nm++; }
+      await this.persistSafe();
+      return { models: nm, history: nh };
+    },
+
+    /** 连通性测试（真实 API 验证准备）：用给定配置发一条最小消息，返回延迟 ms；demo/未配置直接报错 */
+    async testConnection(model: ModelConfig): Promise<number> {
+      if (!model.apiKey || model.apiKey === "demo") throw new Error("请先填写 API 密钥");
+      const t0 = Date.now();
+      await chat(model, [{ role: "user", content: "ping，只回复 pong" }]);
+      return Date.now() - t0;
     },
 
     // ---------- 模型管理（F-04） ----------

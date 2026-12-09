@@ -63,6 +63,7 @@
           </div>
           <p v-if="preset.docsUrl" class="hint">获取 Key：<a :href="preset.docsUrl" target="_blank" rel="noreferrer">{{ preset.docsUrl }}</a></p>
           <button class="btn primary" @click="submit">保存模型</button>
+          <button class="btn ghost" :disabled="testing" @click="testConn">{{ testing ? "测试中…" : "🔌 测试连接" }}</button>
         </section>
 
         <section class="section" v-if="store.models.length">
@@ -96,8 +97,10 @@ import { ref, onMounted, computed, reactive } from "vue";
 import { useAppStore } from "../stores/app";
 import { PROVIDERS, findProvider } from "../constants/providers";
 import { THEMES } from "../constants/theme";
+import type { ModelConfig } from "../types";
 
 const xBtn = ref<HTMLButtonElement | null>(null);
+const testing = ref(false);
 onMounted(() => xBtn.value?.focus());
 
 const store = useAppStore();
@@ -122,7 +125,19 @@ function onProviderChange() {
 import { watch } from "vue";
 watch(() => form.providerId, onProviderChange);
 
-function submit() {
+async function testConn() {
+    testing.value = true;
+    try {
+      const ms = await store.testConnection({ ...form, id: "test", createdAt: Date.now() } as ModelConfig);
+      store.toast("success", "连接成功，延迟 " + ms + "ms");
+    } catch (e) {
+      store.toast("error", "连接失败：" + ((e as Error).message ?? String(e)));
+    } finally {
+      testing.value = false;
+    }
+  }
+
+  function submit() {
   if (!form.name) { store.toast("error", "请填写名称"); return; }
   if (!form.baseURL) { store.toast("error", "请填写 Base URL"); return; }
   if (!form.apiKey) { store.toast("error", "请填写 API Key"); return; }
