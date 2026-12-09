@@ -1,10 +1,11 @@
 // 唯一 Pinia store：解锁/模型/优化/迭代/对比/历史编排（docs/02 第 2 节）
 import { defineStore } from "pinia";
-import type { CompareResult, CustomRule, HistoryItem, Iteration, ModelConfig, TabName, VaultData } from "../types";
+import type { CompareResult, CustomRule, EvolutionAuditEntry, EvolutionEvidence, HistoryItem, Iteration, ModelConfig, TabName, VaultData } from "../types";
 import { decryptVault, eraseVault, hasVault, loadRaw, saveVault } from "../services/storage";
 import { decryptJSON, deriveKey, encryptJSON } from "../services/crypto";
 import { chat, detectLocalModel, LlmError } from "../services/llm";
 import { buildCompareMessages, buildIterateMessages, buildOptimizeMessages } from "../services/optimizer";
+import { appendEvidence, baseRuleFor, buildContract, evaluateEvidence, groupEvidence, minimalDiff, passesBidirectional, shouldEvolve, MIN_CONFIDENCE, uid as evUid } from "../services/evolution";
 import { OPTIMIZE_RULES, PLACEHOLDER_DISCIPLINE } from "../constants/templates";
 
 const HISTORY_LIMIT = 200;
@@ -52,8 +53,12 @@ export const useAppStore = defineStore("app", {
     history: [] as HistoryItem[],
     // 自定义/进化规则（F-11）
     customRules: [] as CustomRule[],
+    evolutionEvidence: [] as EvolutionEvidence[],
+    evolutionAudit: [] as EvolutionAuditEntry[],
+    publishedRules: [] as CustomRule[],
     ruleModalOpen: false,
     evolving: false,
+    autoEvolving: "" as string,
     // 对比
     compareOpen: false,
     compareBusy: false,
@@ -154,6 +159,9 @@ export const useAppStore = defineStore("app", {
       this.history = data.history;
       this.demoMode = data.demoMode ?? false;
       this.customRules = data.customRules ?? [];
+      this.evolutionEvidence = data.evolutionEvidence ?? [];
+      this.evolutionAudit = data.evolutionAudit ?? [];
+      this.publishedRules = data.publishedRules ?? [];
       this.defaultModelId = data.models[0]?.id ?? "";
       this.activeModelId = data.models[0]?.id ?? "";
       this.unlocked = true;
@@ -165,6 +173,9 @@ export const useAppStore = defineStore("app", {
       this.models = [];
       this.history = [];
       this.customRules = [];
+      this.evolutionEvidence = [];
+      this.evolutionAudit = [];
+      this.publishedRules = [];
       this.toast("info", "已锁定");
     },
 
@@ -175,11 +186,15 @@ export const useAppStore = defineStore("app", {
       this._key = null;
       this.models = [];
       this.history = [];
+      this.customRules = [];
+      this.evolutionEvidence = [];
+      this.evolutionAudit = [];
+      this.publishedRules = [];
     },
 
     async persist() {
       if (!this._key || !this._salt) return;
-      const data: VaultData = { version: 1, models: this.models, history: this.history, demoMode: this.demoMode, customRules: this.customRules };
+      const data: VaultData = { version: 1, models: this.models, history: this.history, demoMode: this.demoMode, customRules: this.customRules, evolutionEvidence: this.evolutionEvidence, evolutionAudit: this.evolutionAudit, publishedRules: this.publishedRules };
       await saveVault(data, this._key, this._salt);
     },
 
@@ -196,7 +211,7 @@ export const useAppStore = defineStore("app", {
     async exportEncrypted(): Promise<string> {
       if (!this._key) throw new Error("Locked");
       if (!this._salt) throw new Error("Locked");
-      const data: VaultData = { version: 1, models: this.models, history: this.history, demoMode: this.demoMode, customRules: this.customRules };
+      const data: VaultData = { version: 1, models: this.models, history: this.history, demoMode: this.demoMode, customRules: this.customRules, evolutionEvidence: this.evolutionEvidence, evolutionAudit: this.evolutionAudit, publishedRules: this.publishedRules };
       const payload = await encryptJSON(data, this._key);
       return JSON.stringify({ format: "pwenc", version: 1, salt: this._salt, payload }, null, 2);
     },
@@ -217,6 +232,10 @@ export const useAppStore = defineStore("app", {
       for (const m of data.models ?? []) if (!modelIds.has(m.id)) { this.models.push(m); modelIds.add(m.id); nm++; }
       const ruleIds = new Set(this.customRules.map((r) => r.id));
       for (const r of data.customRules ?? []) if (!ruleIds.has(r.id)) { this.customRules.push(r); ruleIds.add(r.id); nr++; }
+      for (const e of data.evolutionEvidence ?? []) if (!this.evolutionEvidence.some((x) => x.id === e.id)) this.evolutionEvidence.push(e);
+      for (const a of data.evolutionAudit ?? []) if (!this.evolutionAudit.some((x) => x.id === a.id)) this.evolutionAudit.push(a);
+      const pubIds = new Set(this.publishedRules.map((r) => r.id));
+      for (const r of data.publishedRules ?? []) if (!pubIds.has(r.id)) { this.publishedRules.push(r); pubIds.add(r.id); }
       await this.persistSafe();
       return { models: nm, history: nh, rules: nr };
     },
@@ -313,6 +332,14 @@ export const useAppStore = defineStore("app", {
         this.phase = "done";
         this.activeLocalName = "";
         await this.saveHistoryEntry(result);
+        // F-12 在线步：只追加不可变证据（通用规则样本=用户原始提示词），不改规则、不影响本次结果
+        const ruleAtUse = this.ruleId;
+        this.evolutionEvidence = appendEvidence(this.evolutionEvidence, {
+          ruleId: ruleAtUse, sample: this.input, optimized: result, modelId: useModel.id,
+        });
+        await this.persistSafe();
+        // 离线步：达阈值异步提炼 canary，不阻塞用户（失败隔离、回滚）
+        void this.evolveRuleAutomatically(ruleAtUse);
         this.toast("success", "优化完成");
       } catch (e) {
         if ((e as Error).name === "AbortError") {
@@ -535,6 +562,64 @@ export const useAppStore = defineStore("app", {
         return rule;
       } finally {
         this.evolving = false;
+      }
+    },
+    /**
+     * F-12 自动进化闭环（守 NFR-1：只调用户已配置模型；在线不改生产 agent）：
+     * 达阈值→按 ruleId 聚合证据→三层评价→可证伪契约→最小 diff→双向测试→canary 发布（覆写同 id）→审计。
+     * 低置信度不进学习集；失败隔离回滚；每次更新最小可逆。
+     */
+    async evolveRuleAutomatically(ruleId: string): Promise<CustomRule | null> {
+      if (this.autoEvolving === ruleId) return null; // 同规则并发去重
+      if (!shouldEvolve(this.evolutionEvidence, ruleId)) return null;
+      const model = this.activeModel;
+      if (!model || model.apiKey === "demo") return null; // 演示模式不调模型
+      const evs = groupEvidence(this.evolutionEvidence, ruleId);
+      const before = evaluateEvidence(evs);
+      if (before.signal.confidence < MIN_CONFIDENCE || before.signal.outcome === "failure") {
+        // 证据质量不足：不进学习集，不发布；记录一条回滚审计（可逆、可追溯）
+        this.evolutionAudit = [...this.evolutionAudit, {
+          id: evUid(), ruleId, at: Date.now(), action: "rollback",
+          reason: "低置信/失败信号不进学习集", contract: buildContract(ruleId, before.signal), signal: before.signal,
+        }];
+        await this.persistSafe();
+        return null;
+      }
+      this.autoEvolving = ruleId;
+      try {
+        const base = baseRuleFor(ruleId, [...this.publishedRules, ...this.customRules]);
+        const contract = buildContract(ruleId, before.signal);
+        // 最小 diff：自然语言策略增量追加，保入口 id/name/group；纪律由本地强制（不信任 LLM）
+        const canary = minimalDiff(base, evs.map((e) => e.sample), before.signal);
+        if (!passesBidirectional(canary, base, before.quality)) {
+          throw new Error("双向测试未通过（入口漂移或纪律缺失）");
+        }
+        // 发布：用同 id 覆写（customRules 优先于内置；publishedRules 作不可变审计镜像）
+        const idx = this.customRules.findIndex((r) => r.id === ruleId);
+        if (idx >= 0) this.customRules[idx] = canary; else this.customRules.push(canary);
+        const pIdx = this.publishedRules.findIndex((r) => r.id === ruleId);
+        if (pIdx >= 0) this.publishedRules[pIdx] = canary; else this.publishedRules.push(canary);
+        this.evolutionAudit = [...this.evolutionAudit, {
+          id: evUid(), ruleId, at: Date.now(), action: "canary",
+          reason: "证据 " + evs.length + " 条，评价 " + before.signal.outcome + "（" + before.signal.confidence.toFixed(2) + "）",
+          contract, signal: before.signal,
+        }];
+        // 发布后消费本轮证据，避免每轮重复触发；保留审计与已发布规则
+        this.evolutionEvidence = this.evolutionEvidence.filter((e) => e.ruleId !== ruleId);
+        await this.persistSafe();
+        this.toast("success", "规则「" + canary.name + "」已自动进化并发布");
+        return canary;
+      } catch (e) {
+        // 失败隔离：不改生产规则，追加回滚审计，可逆
+        this.evolutionAudit = [...this.evolutionAudit, {
+          id: evUid(), ruleId, at: Date.now(), action: "rollback",
+          reason: "canary 未通过：" + ((e as Error).message ?? String(e)),
+          contract: buildContract(ruleId, before.signal), signal: before.signal,
+        }];
+        await this.persistSafe();
+        return null;
+      } finally {
+        this.autoEvolving = "";
       }
     },
     // ---------- 视图 ----------

@@ -57,6 +57,12 @@ export interface VaultData {
   demoMode?: boolean;
   /** 自定义/进化规则（可选字段：旧密文缺省视为 []，version 不升） */
   customRules?: CustomRule[];
+  /** 自动进化不可变证据（可选字段，缺省视为 []） */
+  evolutionEvidence?: EvolutionEvidence[];
+  /** 自动进化审计日志（可选字段，缺省视为 []） */
+  evolutionAudit?: EvolutionAuditEntry[];
+  /** 已发布的 canary 规则（按 ruleId 覆写内置/自定义，可选字段） */
+  publishedRules?: CustomRule[];
 }
 
 /** Vault 密文信封 */
@@ -89,4 +95,50 @@ export interface CompareResult {
   optimizedAnswer: string;
   errorA?: string;
   errorB?: string;
+}
+
+/** 不可变学习证据（F-12）：在线执行只追加，不改规则/不改生产流量 */
+export interface EvolutionEvidence {
+  id: string;
+  ruleId: string;
+  /** 通用规则的样本 = 用户原始提示词（m03540） */
+  sample: string;
+  optimized: string;
+  modelId: string;
+  createdAt: number;
+  /** 结果真值占位：本地优化无外部真值，默认 unknown，由确定性检查/rubric 后续补 */
+  outcome: "unknown" | "success" | "partial" | "failure";
+  /** 证据来源位置（用于审计，不参与执行） */
+  source: "optimize";
+}
+
+/** 可证伪变更契约（F-12）：发布 canary 前必须双向可测 */
+export interface EvolutionContract {
+  failureEvidence: string;
+  inferredCause: string;
+  component: string;
+  proposedChange: string;
+  expectedFix: string;
+  possibleHarm: string;
+  bidirectionalTest: string;
+}
+
+/** 三层评价信号（F-12）：结果真值→确定性检查→rubric，低置信不进学习集 */
+export interface EvolutionSignal {
+  outcome: "success" | "partial" | "failure";
+  perDimension: string;
+  evidenceRef: string;
+  confidence: number;
+  failureType?: string;
+}
+
+/** 规则进化审计条目（不可变追加，仅明文在内存/加密落库） */
+export interface EvolutionAuditEntry {
+  id: string;
+  ruleId: string;
+  at: number;
+  action: "canary" | "rollback";
+  reason: string;
+  contract: EvolutionContract;
+  signal: EvolutionSignal;
 }

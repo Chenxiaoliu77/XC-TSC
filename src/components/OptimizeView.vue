@@ -14,7 +14,11 @@
                 <option v-for="r in g.rules" :key="r.id" :value="r.id">{{ r.name }}</option>
               </optgroup>
             </select>
-            <button class="btn ghost sm" title="管理与进化规则" @click="store.openRuleModal()">⚙ 规则进化</button>
+            <span class="auto-evo" :title="store.autoEvolving ? '规则正在自动进化…' : '每次优化自动学习，达到阈值后规则自我进化'">
+              <span v-if="store.autoEvolving" class="evo-dot active"></span>
+              <span v-else class="evo-dot"></span>
+              {{ store.autoEvolving ? "进化中…" : "自动进化" }}
+            </span>
           </div>
         </div>
         <div class="ta-frame">
@@ -246,4 +250,8 @@ function goIterate() {
 .feat-ico { width: 44px; height: 44px; margin: 0 auto 10px; border-radius: 12px; color: #fff; font-size: 20px; display: flex; align-items: center; justify-content: center; }
 .feat h4 { margin: 0 0 6px; font-size: 15px; }
 .feat p { margin: 0; font-size: 12px; color: var(--text-3); line-height: 1.5; }
+.auto-evo{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);white-space:nowrap}
+.evo-dot{width:7px;height:7px;border-radius:50%;background:var(--muted);opacity:.6}
+.evo-dot.active{background:#4ade80;opacity:1;animation:evo-pulse 1s infinite}
+@keyframes evo-pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:.5}}
 </style>

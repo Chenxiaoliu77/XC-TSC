@@ -15,6 +15,12 @@
           <p class="hint">默认状态。无需 API Key 与网络即可使用优化流程，输出为内置演示文案。</p>
         </section>
 
+        <section class="section advanced">
+          <h3>高级</h3>
+          <p class="hint">规则现在会随每次优化自动学习并自我进化。需要手动创建/编辑规则时可从这里进入。</p>
+          <button class="btn ghost sm" @click="store.openRuleModal()">⚙ 手动规则管理</button>
+        </section>
+
         <section class="section">
           <h3>界面主题</h3>
           <div class="theme-grid">
