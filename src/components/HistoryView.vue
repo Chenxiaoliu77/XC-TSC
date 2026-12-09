@@ -17,18 +17,55 @@
         <div class="row"><span class="label">原始</span><span class="text">{{ h.original }}</span></div>
         <div class="row"><span class="label">优化</span><span class="text">{{ h.optimized }}</span></div>
         <div class="ops">
+          <button class="btn ghost" @click="viewItem = h">查看</button>
           <button class="btn ghost" @click="store.restoreHistory(h.id)">恢复</button>
           <button class="btn danger-ghost" @click="confirmDelete(h.id)">删除</button>
         </div>
       </li>
     </ul>
+
+    <!-- 查看详情弹窗 -->
+    <div class="mask" v-if="viewItem" @click.self="viewItem = null">
+      <div class="modal">
+        <header class="head">
+          <h2>历史详情</h2>
+          <button class="x" @click="viewItem = null">×</button>
+        </header>
+        <div class="body">
+          <div class="meta">
+            <span class="time">{{ fmtTime(viewItem.createdAt) }}</span>
+            <span v-if="viewItem.iterations.length" class="iter-badge">{{ viewItem.iterations.length }} 轮迭代</span>
+          </div>
+          <div class="block">
+            <h4>原始提示词</h4>
+            <div class="full">{{ viewItem.original }}</div>
+          </div>
+          <div class="block">
+            <h4>优化后的提示词</h4>
+            <div class="full">{{ viewItem.optimized }}</div>
+          </div>
+          <div class="block" v-for="(it, i) in viewItem.iterations" :key="i">
+            <h4>第 {{ i + 1 }} 轮迭代 · {{ fmtTime(it.at) }}</h4>
+            <div class="req">需求：{{ it.requirement }}</div>
+            <div class="full">{{ it.result }}</div>
+          </div>
+          <div class="ops">
+            <button class="btn primary" @click="store.restoreHistory(viewItem.id); viewItem = null">恢复此记录</button>
+            <button class="btn ghost" @click="viewItem = null">关闭</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { ref } from "vue";
 import { useAppStore } from "../stores/app";
+import type { HistoryItem } from "../types";
 
 const store = useAppStore();
+const viewItem = ref<HistoryItem | null>(null);
 
 function fmtTime(ts: number): string {
   const d = new Date(ts);
@@ -88,4 +125,16 @@ function confirmClear() {
 .label { flex: none; color: var(--text-3); width: 32px; }
 .text { color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ops { display: flex; gap: 8px; margin-top: 8px; }
+.mask { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); display: flex; align-items: center; justify-content: center; z-index: 50; }
+.modal { background: var(--card); border-radius: 12px; width: min(720px, calc(100vw - 32px)); max-height: 86vh; display: flex; flex-direction: column; }
+.head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+.head h2 { margin: 0; font-size: 16px; }
+.x { border: none; background: none; font-size: 22px; color: var(--text-3); cursor: pointer; line-height: 1; }
+.body { padding: 14px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+.body .meta { margin-bottom: 0; }
+.block { border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+.block h4 { margin: 0 0 8px; font-size: 13px; color: var(--primary); }
+.req { font-size: 13px; color: var(--text-2); margin-bottom: 8px; }
+.full { font-size: 13px; line-height: 1.7; white-space: pre-wrap; color: var(--text-2); word-break: break-word; }
+.body .ops { margin-top: 0; }
 </style>
