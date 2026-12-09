@@ -44,7 +44,7 @@
             <h4>优化后的提示词</h4>
             <div class="full">{{ viewItem.optimized }}</div>
           </div>
-          <div class="block" v-for="(it, i) in viewItem.iterations" :key="i">
+          <div class="block iter" v-for="(it, i) in viewItem.iterations" :key="i">
             <h4>第 {{ i + 1 }} 轮迭代 · {{ fmtTime(it.at) }}</h4>
             <div class="req">需求：{{ it.requirement }}</div>
             <div class="full">{{ it.result }}</div>
@@ -60,12 +60,21 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, watch, onBeforeUnmount } from "vue";
 import { useAppStore } from "../stores/app";
 import type { HistoryItem } from "../types";
 
 const store = useAppStore();
 const viewItem = ref<HistoryItem | null>(null);
+
+function onEsc(e: KeyboardEvent) {
+  if (e.key === "Escape" && viewItem.value) viewItem.value = null;
+}
+watch(viewItem, (v) => {
+  if (v) window.addEventListener("keydown", onEsc);
+  else window.removeEventListener("keydown", onEsc);
+});
+onBeforeUnmount(() => window.removeEventListener("keydown", onEsc));
 
 function fmtTime(ts: number): string {
   const d = new Date(ts);
@@ -133,6 +142,7 @@ function confirmClear() {
 .body { padding: 14px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
 .body .meta { margin-bottom: 0; }
 .block { border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+.block.iter { border-left: 3px solid var(--primary); }
 .block h4 { margin: 0 0 8px; font-size: 13px; color: var(--primary); }
 .req { font-size: 13px; color: var(--text-2); margin-bottom: 8px; }
 .full { font-size: 13px; line-height: 1.7; white-space: pre-wrap; color: var(--text-2); word-break: break-word; }

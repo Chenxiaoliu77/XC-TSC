@@ -3,7 +3,7 @@
     <div class="modal">
       <header class="head">
         <h2>模型设置</h2>
-        <button class="x" @click="store.closeSettings()">×</button>
+        <button ref="xBtn" class="x" @click="store.closeSettings()">×</button>
       </header>
 
       <div class="body">
@@ -92,10 +92,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive } from "vue";
+import { ref, onMounted, computed, reactive } from "vue";
 import { useAppStore } from "../stores/app";
 import { PROVIDERS, findProvider } from "../constants/providers";
 import { THEMES } from "../constants/theme";
+
+const xBtn = ref<HTMLButtonElement | null>(null);
+onMounted(() => xBtn.value?.focus());
 
 const store = useAppStore();
 

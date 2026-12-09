@@ -3,7 +3,7 @@
     <div class="modal">
       <header class="head">
         <h2>对比测试</h2>
-        <button class="x" @click="store.closeCompare()">×</button>
+        <button ref="xBtn" class="x" @click="store.closeCompare()">×</button>
       </header>
 
       <div class="body">
@@ -36,10 +36,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, onMounted } from "vue";
 import { useAppStore } from "../stores/app";
 
 const store = useAppStore();
+const xBtn = ref<HTMLButtonElement | null>(null);
+onMounted(() => xBtn.value?.focus());
 const question = ref("");
 
 function run() {

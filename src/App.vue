@@ -51,7 +51,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, onMounted, onBeforeUnmount } from "vue";
 import { useAppStore } from "./stores/app";
 import TabBar from "./components/TabBar.vue";
 import OptimizeView from "./components/OptimizeView.vue";
@@ -76,6 +76,15 @@ const inputHintUnlock = "输入保险库口令解锁";
 const inputHintCreate = "设置保险库口令（至少 6 位）";
 const btnUnlock = "解锁";
 const btnCreate = "创建保险库";
+
+// Esc 关闭最上层弹窗（解锁遮罩除外——安全闸不允许 Esc 跳过）
+function onKeydown(e: KeyboardEvent) {
+  if (e.key !== "Escape") return;
+  if (store.compareOpen) { store.closeCompare(); return; }
+  if (store.settingsOpen) { store.closeSettings(); return; }
+}
+onMounted(() => window.addEventListener("keydown", onKeydown));
+onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
 
 async function enter() {
   try {
