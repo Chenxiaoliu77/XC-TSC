@@ -193,6 +193,7 @@ function goIterate() {
 
 /* 双栏 */
 .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; align-items: stretch; }
+@media (max-width: 480px) { .panel-head { flex-direction: column; align-items: stretch; } .panel-head .select { width: 100%; } }
 @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
 .panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); min-height: 440px; }
 .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }

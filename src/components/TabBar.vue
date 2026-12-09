@@ -34,4 +34,5 @@ const tabs: { id: TabName; label: string; icon: string }[] = [
 .tab.active { background: var(--card); border-color: var(--border); box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06); font-weight: 600; }
 .tab-ico { font-size: 14px; line-height: 1; }
 .tab-ico:only-child { display: none; }
+@media (max-width: 480px) { .tabbar-wrap { grid-template-columns: repeat(2, 1fr); padding: 16px 16px 0; } .tab { padding: 10px 8px; font-size: 13px; } }
 </style>
