@@ -43,6 +43,8 @@ export const useAppStore = defineStore("app", {
     iterations: [] as Iteration[],
     phase: "idle" as "idle" | "streaming" | "iterating" | "done" | "error",
     errorText: "",
+    detecting: false,
+    activeLocalName: "",
     abortCtrl: null as AbortController | null,
     // 历史
     history: [] as HistoryItem[],
@@ -203,7 +205,13 @@ export const useAppStore = defineStore("app", {
       let useModel = model;
       // 无 AI 模型默认状态（含演示模式与未配置模型）：先探测本地模型服务（Ollama/LM Studio），在线即免登录真实优化
       if (!useModel || useModel.apiKey === "demo") {
-        const local = await detectLocalModel();
+        this.detecting = true;
+        let local: Awaited<ReturnType<typeof detectLocalModel>> = null;
+        try {
+          local = await detectLocalModel();
+        } finally {
+          this.detecting = false;
+        }
         if (local) {
           useModel = {
             id: "local-auto",
@@ -213,6 +221,7 @@ export const useAppStore = defineStore("app", {
             modelId: local.modelId,
             createdAt: 0
           };
+          this.activeLocalName = useModel.name;
           this.toast("info", "检测到本地模型（" + useModel.modelId + "），正在真实优化");
         } else if (!useModel) {
           this.demoMode = true;
@@ -237,6 +246,7 @@ export const useAppStore = defineStore("app", {
           }
         });
         this.phase = "done";
+        this.activeLocalName = "";
         await this.saveHistoryEntry(result);
         this.toast("success", "优化完成");
       } catch (e) {
@@ -245,6 +255,7 @@ export const useAppStore = defineStore("app", {
           this.toast("info", "已中断");
         } else {
           this.phase = "error";
+          this.activeLocalName = "";
           this.errorText = (e as LlmError).message ?? String(e);
         }
       }

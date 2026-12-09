@@ -25,7 +25,7 @@
         </div>
         <div class="ops">
           <button class="btn primary grad-btn" :disabled="busy" @click="store.startOptimize()">
-            {{ store.phase === "streaming" ? "生成中…" : "✦ 开始优化" }}
+            {{ store.phase === "streaming" ? "生成中…" : store.detecting ? "探测中…" : "✦ 开始优化" }}
           </button>
           <button v-if="busy" class="btn ghost" @click="store.stopStreaming()">停止</button>
           <button class="btn ghost" @click="store.input = ''">↺ 清空</button>
@@ -45,11 +45,12 @@
             <span v-if="store.optimized" class="badge">已优化</span>
             <select
               class="select"
-              :value="store.activeModelId || (store.demoMode || !store.models.length ? 'demo' : '')"
+              :value="store.activeLocalName ? 'local-auto' : (store.activeModelId || (store.demoMode || !store.models.length ? 'demo' : ''))"
               @change="pickModel($event)"
               aria-label="选择AI模型"
             >
               <option value="" disabled>选择AI模型</option>
+              <option v-if="store.activeLocalName" value="local-auto">{{ store.activeLocalName }}（探测）</option>
               <option value="demo">无 AI 模型（内置演示）</option>
               <option v-for="m in store.models" :key="m.id" :value="m.id">{{ m.name }}</option>
             </select>
@@ -147,11 +148,15 @@ const FEATURES = [
 
 const streaming = computed(() => store.phase === "streaming");
 const iterating = computed(() => store.phase === "iterating");
-const busy = computed(() => streaming.value || iterating.value);
+const busy = computed(() => streaming.value || iterating.value || store.detecting);
 const iterBusy = computed(() => iterating.value);
 
 function pickModel(e: Event) {
   const val = (e.target as HTMLSelectElement).value;
+  if (val === "local-auto") {
+    store.toast("info", "本地模型是优化时自动探测的临时项，配置后可在设置中常驻");
+    return;
+  }
   if (val === "demo") {
     store.demoMode = true;
     return;
