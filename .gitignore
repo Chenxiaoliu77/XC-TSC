@@ -18,6 +18,9 @@ Thumbs.db
 .vscode/
 *.suo
 
+# 会话本地工具状态（非项目文件）
+.local/
+
 # 会话本地记忆（非项目文件）
 .dsh-project-memory/
 .dsh-vision-router/
