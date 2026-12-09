@@ -165,7 +165,7 @@ export const useAppStore = defineStore("app", {
     /** 落库容错包装（P2）：失败 toast，不冒泡打断主流程 */
     async persistSafe() {
       try {
-        await this.persistSafe();
+        await this.persist();
       } catch (e) {
         this.toast("error", "本地保存失败：" + ((e as Error).message ?? String(e)));
       }
@@ -201,8 +201,8 @@ export const useAppStore = defineStore("app", {
         return;
       }
       let useModel = model;
-      if (!useModel) {
-        // 无 AI 模型默认状态：先探测本地模型服务（Ollama/LM Studio），在线即免登录真实优化
+      // 无 AI 模型默认状态（含演示模式与未配置模型）：先探测本地模型服务（Ollama/LM Studio），在线即免登录真实优化
+      if (!useModel || useModel.apiKey === "demo") {
         const local = await detectLocalModel();
         if (local) {
           useModel = {
@@ -214,7 +214,7 @@ export const useAppStore = defineStore("app", {
             createdAt: 0
           };
           this.toast("info", "检测到本地模型（" + useModel.modelId + "），正在真实优化");
-        } else {
+        } else if (!useModel) {
           this.demoMode = true;
           await this.persistSafe();
           useModel = this.activeModel;

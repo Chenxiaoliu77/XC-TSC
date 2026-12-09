@@ -36,7 +36,9 @@ async function chatReal(model: ModelConfig, messages: ChatMessage[], options: Ch
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: "Bearer " + model.apiKey
+        // 本地模型服务（Ollama/LM Studio）无需鉴权；CORS 规范中通配 * 不覆盖 Authorization，
+        // 带该头会触发 preflight 拒绝，本地端点一律省略
+        ...(model.apiKey === "local" ? {} : { Authorization: "Bearer " + model.apiKey })
       },
       body: JSON.stringify({
         model: model.modelId,
