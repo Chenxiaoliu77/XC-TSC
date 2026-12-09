@@ -222,9 +222,18 @@ export const useAppStore = defineStore("app", {
 
     // ---------- 模型管理（F-04） ----------
     async addModel(model: Omit<ModelConfig, "id" | "createdAt">) {
-      this.models.push({ ...model, id: uid(), createdAt: Date.now() });
-      if (!this.defaultModelId) this.defaultModelId = this.models[0].id;
-      if (!this.activeModelId) this.activeModelId = this.defaultModelId;
+      const created = { ...model, id: uid(), createdAt: Date.now() };
+      this.models.push(created);
+      if (this.demoMode) {
+        // 方案A（守 NFR-1）：演示态保存首个真实模型后立即退出演示并设为默认，
+        // 实现「配置一次，之后打开即默认生效、无需再选」。不内置任何出网地址。
+        this.demoMode = false;
+        this.defaultModelId = created.id;
+        this.activeModelId = created.id;
+      } else {
+        if (!this.defaultModelId) this.defaultModelId = this.models[0].id;
+        if (!this.activeModelId) this.activeModelId = this.defaultModelId;
+      }
       await this.persistSafe();
       this.toast("success", "模型已保存");
     },
