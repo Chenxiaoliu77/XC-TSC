@@ -63,10 +63,11 @@
             placeholder="优化后的内容将在这里显示"
           ></textarea>
         </div>
-        <div class="ops" v-if="store.optimized">
+        <div class="ops">
           <button class="btn ghost" :disabled="!store.optimized" @click="copyResult">复制结果</button>
-          <button class="btn ghost" @click="store.openCompare()">对比测试</button>
+          <button class="btn ghost" :disabled="!store.optimized" @click="store.openCompare()">对比测试</button>
         </div>
+        <p class="count">字符数: {{ store.optimized.length }}</p>
       </section>
     </div>
 
