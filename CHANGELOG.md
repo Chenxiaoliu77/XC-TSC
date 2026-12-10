@@ -2,6 +2,15 @@
 
 本项目版本遵循语义化版本；以下记录按时间倒序，内容与 git 提交一一对应。
 
+## [1.0.4] - 2026-12-10
+
+兑现上轮承诺：补齐加密往返与测试连接的 store 层单测，把安全关键链路钉进 CI 回归网：
+
+- **测试补强**：新增 tests/store-crypto.test.ts（13 用例 / 4 组），覆盖 exportEncrypted 未解锁拒绝与明文零泄露、importEncrypted 四道拒绝门（Locked/BadFormat/SaltMismatch/GCM 篡改 InvalidPassphrase）+ 成功往返 + 按 id 去重、unlockVault 无库/错口令/正确口令恢复持久化数据、testConnection 空 demo key 拒绝与真 SSE 假服务延迟返回。用例 91→104（19 文件全绿）。
+- **覆盖率**：app.ts 64.82%→85.75% Stmts（88.29% Lines），整体 68.03%→74.32%；crypto.ts / optimizer.ts / templates.ts 保持 100%。真 WebCrypto（PBKDF2+AES-GCM）+ 真 node:http SSE 假服务，未用 vi.mock。
+- **文档同步**：AGENTS.md / docs/10（用例数 91→104）拉齐实测口径。
+- **验证**：五门禁真实退出码全 0——typecheck / test(104) / build / audit(0 漏洞) / frozen-lockfile。
+
 ## [1.0.3] - 2026-12-10
 
 兑现上轮承诺：补齐 store 编排层 action 单测，把 app.ts 覆盖率从 15.4% 抬到 60%+：
