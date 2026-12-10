@@ -43,7 +43,7 @@
 - `pnpm install` — 安装依赖
 - `pnpm run dev` — 本地开发（Vite）
 - `pnpm run typecheck` — vue-tsc --noEmit 类型检查（**改动后必跑**，NFR-5 门禁）
-- `pnpm run test` — Vitest 4 单测（crypto/optimizer/storage/evolution/llm/store + 8 组件挂载 + store action 编排 + 加密往返/测试连接 + 规则域/无障碍/存储失败路径/历史导出链路，131 用例）
+- `pnpm run test` — Vitest 4 单测（crypto/optimizer/storage/evolution/llm/store + 8 组件挂载 + store action 编排 + 加密往返/测试连接 + 规则域/无障碍/存储失败路径/历史导出链路/设置交互，142 用例）
 - `pnpm run test:coverage` — 覆盖率报告（输出 coverage/，@vitest/coverage-v8）
 - `pnpm run build` — 构建纯静态产物到 dist/
 

@@ -2,6 +2,15 @@
 
 本项目版本遵循语义化版本；以下记录按时间倒序，内容与 git 提交一一对应。
 
+## [1.0.8] - 2026-12-10
+
+补齐 SettingsModal 交互测试（F-04 模型管理 / F-07 保险库安全的最后一块无测试防线）：
+
+- **测试补强**：新增 tests/component-settings-actions.test.ts（11 用例），覆盖表单三道校验、测试连接成功/失败、服务商切换 watch、主题切换、已保存模型设为默认/删除、自动进化审计区、清空保险库确认与取消、Esc/关闭按钮/遮罩关闭、手动规则管理入口。用例 131→142（23 文件全绿）。
+- **覆盖率**：SettingsModal.vue Lines 65.62%→96.88%（LH 62/64）；整体 81.83%→84.36%。
+- **排错**：Esc 用例首轮失败——useDialogA11y 把 keydown 绑在 document（非 window），改为 document.dispatchEvent 后全绿（源码取证定位，非猜测）。
+- **验证**：五门禁真实退出码全 0——typecheck / test(142) / build / audit(0 漏洞) / frozen-lockfile。
+
 ## [1.0.7] - 2026-12-10
 
 补齐 HistoryView 组件层最大覆盖率洼地（F-06 历史记录导出/导入/清空链路）：
