@@ -2,6 +2,15 @@
 
 本项目版本遵循语义化版本；以下记录按时间倒序，内容与 git 提交一一对应。
 
+## [1.0.11] - 2026-12-10
+
+补齐 app.ts 未覆盖真实分支与 useDialogA11y 边界分支（evidence-first，防御性不可达分支如实披露）：
+
+- **测试补强**：新增 tests/store-branches.test.ts（12 用例），覆盖 ruleName 三分支、vaultSizeLabel KB、persistSafe catch 不冒泡、startOptimize/iterate 的 AbortError 回滚、saveHistoryEntry 超 200 裁剪、runCompare 一侧 500 写 errorA、stopCompare、restoreHistory 未找到、四个视图开关。tests/domain-a11y.test.ts 追加 2 用例，覆盖空焦点列表 Tab 安全返回、卸载后 Esc 不影响回调。用例 162→176（26 文件全绿）。
+- **覆盖率**：app.ts Lines 88.29%→92.91%（262/282）/ Branch 66.9%→72.61%（114/157）；useDialogA11y.ts Lines 93.33%→100%（30/30）/ Branch 68.18%→77.27%；整体 87.94%→89.17%。
+- **如实披露**：剩余未覆盖分支集中在 detectLocalModel 本地服务探测（app.ts L305-329，依赖外部 Ollama/LM Studio）与 L331 理论不可达兜底，不为凑数字造测试。
+- **验证**：五门禁真实退出码全 0——typecheck / test(176) / build / audit(0 漏洞) / frozen-lockfile。
+
 ## [1.0.10] - 2026-12-10
 
 补齐 RuleModal 规则进化弹窗测试（F-11/F-12，组件层最后一块洼地，全线 80%+）：

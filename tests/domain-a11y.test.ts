@@ -174,6 +174,32 @@ describe("弹窗无障碍 useDialogA11y", () => {
     trigger.remove();
   });
 
+  it("Tab：弹窗内无可聚焦元素时 preventDefault 并安全返回（不抛错）", async () => {
+    const NoFocus = defineComponent({
+      setup() {
+        const modal = ref<HTMLElement | null>(null);
+        useDialogA11y(modal, () => {});
+        // 只有 tabindex=-1 的容器自身，没有可聚焦子元素
+        return () => h("div", { ref: modal, role: "dialog", tabindex: "-1" }, [h("p", "纯文本，无焦点元素")]);
+      },
+    });
+    const w = mount(NoFocus, { attachTo: document.body });
+    await nextTick();
+    const evt = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
+    document.dispatchEvent(evt);
+    expect(evt.defaultPrevented).toBe(true);
+    w.unmount();
+  });
+
+  it("Esc 且 modal 已卸载：不影响关闭回调计数", async () => {
+    let closed = 0;
+    const w = mount(makeDialog(() => { closed++; }), { attachTo: document.body });
+    await nextTick();
+    w.unmount();
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(closed).toBe(0);
+  });
+
   it("Tab 焦点陷阱：末尾回第一、开头 Shift+Tab 到末尾", async () => {
     const w = mount(makeDialog(() => {}), { attachTo: document.body });
     await nextTick();
