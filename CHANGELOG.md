@@ -2,6 +2,15 @@
 
 本项目版本遵循语义化版本；以下记录按时间倒序，内容与 git 提交一一对应。
 
+## [1.0.3] - 2026-12-10
+
+兑现上轮承诺：补齐 store 编排层 action 单测，把 app.ts 覆盖率从 15.4% 抬到 60%+：
+
+- **测试补强**：新增 tests/store-actions.test.ts（24 用例 / 7 组），覆盖模型管理、startOptimize 优化主链（含真实流式中途 AbortError）、iterate 迭代、runCompare 对比、历史操作、F-12 自动进化闭环（阈值/演示跳过/并发去重/低置信回滚/canary 发布）、保险库与访客模式、getters。用例 67→91（18 文件全绿）。
+- **覆盖率**：app.ts 15.4%→64.82% Stmts（71.27% Lines），整体 50.13%→68.03%；store 域 64.82% Stmts。假服务沿用真实 node:http + SSE 范式，未用 vi.mock。
+- **文档同步**：AGENTS.md / docs/10（用例数 67→91）、docs/07（vitest ^2.1→^4.1、测试环境 jsdom 描述、测试目录职责）拉齐实测口径。
+- **验证**：五门禁真实退出码全 0——typecheck / test(91) / build / audit(0 漏洞) / frozen-lockfile。
+
 ## [1.0.2] - 2026-12-10
 
 ### 新增
