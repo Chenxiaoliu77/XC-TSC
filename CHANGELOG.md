@@ -2,6 +2,14 @@
 
 本项目版本遵循语义化版本；以下记录按时间倒序，内容与 git 提交一一对应。
 
+## [1.0.12] - 2026-12-10
+
+补齐 App.vue 入口壳与演示文案路由的最后两块覆盖率洼地（evidence-first，模块级 mock 消除异步弹窗 teardown 竞态）：
+
+- **测试补强**：新增 tests/component-app.test.ts（8 用例），覆盖创建保险库口令校验/达标创建/解锁/异常 toast、Esc 关闭优先级（compare>rule>settings）+ 非 Esc 早退、访客模式进入与退出、品牌/顶栏按钮；新增 tests/demo-answers.test.ts（9 用例），覆盖迭代分支、6 种规则 probe 路由、无 system 消息与无匹配 default。用例 176→193（28 文件全绿）。
+- **覆盖率**：App.vue Lines 0%→97.44%（38/39）/ Branch 98.11%（52/53）；demoAnswers.ts Lines/Branch 均 100%；整体 89.17%→93.71%（Stmts）。
+- **排错实证**：首轮全量跑出现 2 个 EnvironmentTeardownError（App.vue 的 defineAsyncComponent 动态 import 三弹窗在测试环境 teardown 后才 resolve 加载 scoped CSS）；经二分定位（排除 component-app 后错误消失）+ JSON/verbose reporter 排查，最终用 vi.mock 在模块级 mock 三弹窗消除竞态，unhandled errors 清零，pnpm run test 退出码 0。
+- **验证**：五门禁真实退出码全 0——typecheck / test(193) / build / audit(0 漏洞) / frozen-lockfile。
 ## [1.0.11] - 2026-12-10
 
 补齐 app.ts 未覆盖真实分支与 useDialogA11y 边界分支（evidence-first，防御性不可达分支如实披露）：
