@@ -2,6 +2,15 @@
 
 本项目版本遵循语义化版本；以下记录按时间倒序，内容与 git 提交一一对应。
 
+## [1.0.1] - 2026-12-10
+
+审查建议全量执行闭环（9 维审查 → 测试补强 → 依赖清零 → CI 对齐）：
+
+- **测试补强**：新增 llm/frame+utils/store-core 三组单测，用例 31 → 45；覆盖率 services 78% → 95%（vitest 4 新口径下全项目 27.21%）。
+- **依赖 CVE 清零**：vite 5.4→6.4.6、vitest 2.1→4.1.12、coverage 同步 4.1.12、vue-tsc 2.x→3.4.1；`pnpm audit` 19 项 → **No known vulnerabilities found**。
+- **CI 对齐**：node 20→24、pnpm 10→11（与本地验证组合一致）；`pnpm audit --audit-level=moderate` 由 continue-on-error 升级为真门禁。
+- **文档同步**：AGENTS.md / docs/06 / docs/10 / CHANGELOG 全部拉齐实测数字。
+
 ## [1.0.0] - 2026-12-09
 
 首个完整交付版本：纯客户端 AI 提示词优化工具（Vue 3 + TypeScript + Vite + Pinia）。
@@ -30,5 +39,5 @@
 ### 已知限制（详见 docs/09 与各文档）
 
 - F-12 的 minimalDiff 当前为固定模板经验段追加，非真正的模型权重学习；EvolutionEvidence.outcome 恒为 unknown（无外部真值源）。
-- 依赖审计共 17 项，均为 devDependencies，不进入生产 bundle；CI 以 continue-on-error 记录趋势。
+- 依赖审计共 17 项，均为 devDependencies，不进入生产 bundle；CI 以 continue-on-error 记录趋势。（2026-12-10 后续已升级清零，见下条）
 - 保险库存于 localStorage，单键上限即浏览器配额（通常 5MB），超限会给出明确错误提示。
