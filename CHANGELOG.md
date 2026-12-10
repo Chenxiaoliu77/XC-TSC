@@ -2,6 +2,15 @@
 
 本项目版本遵循语义化版本；以下记录按时间倒序，内容与 git 提交一一对应。
 
+## [1.0.5] - 2026-12-10
+
+兑现上轮建议：补齐规则域未覆盖分支与弹窗无障碍单测，把两个逻辑模块抬进高覆盖区：
+
+- **测试补强**：新增 tests/domain-a11y.test.ts（8 用例 / 2 组），覆盖 openRuleModal/closeRuleModal、saveCustomRule 编辑分支（保留 createdAt）、evolveRule 代码围栏清洗、自动进化 catch 重试（retries 0→1 不写审计）与超限回滚（retries 2→3 写 rollback）、useDialogA11y 的 Esc 关闭/焦点归还/Tab 双向焦点陷阱。用例 104→112（20 文件全绿）。
+- **覆盖率**：rules.ts 69.07%→88.65% Stmts（Lines 98.63%，唯一未覆盖第 119 行是 minimalDiff 恒保证入口稳定的防御性不可达分支，不造假测试强触发）；useDialogA11y.ts 34.37%→87.5% Stmts；整体 74.32%→77.46%。
+- **文档同步**：AGENTS.md / docs/10（用例数 104→112）拉齐实测口径。
+- **验证**：五门禁真实退出码全 0——typecheck / test(112) / build / audit(0 漏洞) / frozen-lockfile。
+
 ## [1.0.4] - 2026-12-10
 
 兑现上轮承诺：补齐加密往返与测试连接的 store 层单测，把安全关键链路钉进 CI 回归网：
