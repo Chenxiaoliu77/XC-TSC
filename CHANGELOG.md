@@ -2,6 +2,16 @@
 
 本项目版本遵循语义化版本；以下记录按时间倒序，内容与 git 提交一一对应。
 
+## [1.0.6] - 2026-12-10
+
+兑现上轮建议：补齐存储服务失败路径单测，把 F-07 安全链路上最后一个未闭环模块抬到全覆盖：
+
+- **测试补强**：新增 tests/storage-edge.test.ts（10 用例），覆盖 loadRaw 损坏 JSON、saveVault 配额超限（QuotaExceededError / NS_ERROR_DOM_QUOTA_REACHED）与非配额错误透传、decryptVault 四类 CorruptedVault 结构校验、vaultSizeBytes 降级。用例 112→122（21 文件全绿）。
+- **卫生修正**：清除 tests/storage.test.ts 中对未导出 VAULT_KEY 的无效 import（实测 storage.ts:5 为模块私有 const，旧 import 值为 undefined 却从未使用）；本轮新测试改用字面量 pw_vault_v1 断言。
+- **覆盖率**：storage.ts 72.72%→100% Stmts/Branch/Funcs/Lines（加密链路 crypto.ts+storage.ts+evolution.ts 均 100%）；整体 77.46%→78.07%。
+- **文档同步**：AGENTS.md / docs/10（用例数 112→122）拉齐实测口径。
+- **验证**：五门禁真实退出码全 0——typecheck / test(122) / build / audit(0 漏洞) / frozen-lockfile。
+
 ## [1.0.5] - 2026-12-10
 
 兑现上轮建议：补齐规则域未覆盖分支与弹窗无障碍单测，把两个逻辑模块抬进高覆盖区：

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { hasVault, loadRaw, saveVault, decryptVault, eraseVault, VAULT_KEY } from "../src/services/storage";
+import { hasVault, loadRaw, saveVault, decryptVault, eraseVault } from "../src/services/storage";
 import { deriveKey, newSalt, encryptJSON } from "../src/services/crypto";
 import type { VaultData } from "../src/types";
 
