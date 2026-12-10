@@ -2,6 +2,15 @@
 
 本项目版本遵循语义化版本；以下记录按时间倒序，内容与 git 提交一一对应。
 
+## [1.0.9] - 2026-12-10
+
+补齐 OptimizeView 主界面交互测试（F-01/F-02/F-09，组件层最后一个低于 70% 的洼地）：
+
+- **测试补强**：新增 tests/component-optimize-interactions.test.ts（12 用例），覆盖 pickModel 三分支（local-auto 提示/demo 模式/真实模型）、复制输入与结果、对比测试入口、开始优化按钮与 Ctrl+Enter、停止流式、示例载入、迭代列表渲染、迭代优化与 Ctrl+Enter 迭代。用例 142→154（24 文件全绿）。
+- **覆盖率**：OptimizeView.vue Lines 64.55%→97.18%（LH 69/71，Branch 91.57%）；整体 84.36%→86.72%。
+- **排错**：local-auto 用例首轮失败——该 option 受 v-if="store.activeLocalName" 控制，补前置后全绿（源码取证定位）。
+- **验证**：五门禁真实退出码全 0——typecheck / test(154) / build / audit(0 漏洞) / frozen-lockfile。
+
 ## [1.0.8] - 2026-12-10
 
 补齐 SettingsModal 交互测试（F-04 模型管理 / F-07 保险库安全的最后一块无测试防线）：
