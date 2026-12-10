@@ -2,6 +2,14 @@
 
 本项目版本遵循语义化版本；以下记录按时间倒序，内容与 git 提交一一对应。
 
+## [1.0.10] - 2026-12-10
+
+补齐 RuleModal 规则进化弹窗测试（F-11/F-12，组件层最后一块洼地，全线 80%+）：
+
+- **测试补强**：新增 tests/component-rule-actions.test.ts（8 用例），覆盖自定义规则列表渲染/编辑/删除、编辑态表单回填与保存带 id、取消编辑重置、一键进化 history 样本分支、成功清空表单、失败 toast、进化中按钮禁用、x/mask/Esc 关闭。用例 154→162（25 文件全绿）。
+- **覆盖率**：RuleModal.vue Lines 79.07%→100%（43/43，Branch 98.21%）；组件层全部模块达 80%+（GuideView/TabBar/RuleModal 100%，HistoryView 97.8%，OptimizeView 97.18%，SettingsModal 96.88%）；整体 86.72%→87.94%。
+- **验证**：五门禁真实退出码全 0——typecheck / test(162) / build / audit(0 漏洞) / frozen-lockfile。
+
 ## [1.0.9] - 2026-12-10
 
 补齐 OptimizeView 主界面交互测试（F-01/F-02/F-09，组件层最后一个低于 70% 的洼地）：
