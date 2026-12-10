@@ -14,7 +14,7 @@ export default defineConfig({
     target: "es2020"
   },
   test: {
-    environment: "node",
+    environment: "jsdom",
     coverage: {
       provider: "v8",
       reporter: ["text", "html", "lcov"],

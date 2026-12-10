@@ -2,6 +2,18 @@
 
 本项目版本遵循语义化版本；以下记录按时间倒序，内容与 git 提交一一对应。
 
+## [1.0.2] - 2026-12-10
+
+### 新增
+- 补齐全部 8 个核心组件的挂载测试（@vue/test-utils + jsdom），用例 45→67（17 文件），组件层覆盖率 0%→66.31% Stmts（整体 43.93%→50.13%）。
+- 测试环境由 node 切为 jsdom；组件测试前置 localStorage 桩，e2e 假服务仍正常工作。
+
+### 修复
+- @vue/test-utils 引入的 glob@13.0.7/minimatch 触发 4 条 moderate CVE：通过 pnpm-workspace.yaml overrides 提升至 glob@14.0.9 / minimatch@11.0.12，pnpm audit 回归 0。
+
+### 验证
+- 五门禁真实退出码全 0：typecheck / test(67) / build / audit(0 漏洞) / frozen-lockfile。
+
 ## [1.0.1] - 2026-12-10
 
 审查建议全量执行闭环（9 维审查 → 测试补强 → 依赖清零 → CI 对齐）：
