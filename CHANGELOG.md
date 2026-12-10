@@ -2,6 +2,14 @@
 
 本项目版本遵循语义化版本；以下记录按时间倒序，内容与 git 提交一一对应。
 
+## [1.0.13] - 2026-12-10
+
+补齐本地模型探测与两处边界分支（evidence-first，逐行取证 llm.ts L123-153 / useDialogA11y.ts L13 / llm.ts L64,L102，全部为真实可执行分支，未碰防御性不可达兜底）：
+
+- **测试补强**：新增 tests/local-detect.test.ts（6 用例），覆盖 detectLocalModel 的 force 绕缓存、首端口非 2xx 转第二端口 LM Studio、modelId 兜底 local、双端口不可达、失败缓存 10s 短路、命中缓存 30s 过期重探；tests/llm.test.ts 追加 2 用例（响应无正文流 network、demo 流式 AbortError）；tests/domain-a11y.test.ts 追加 1 用例（focusFirst modal 为空安全返回）。用例 193→202（29 文件全绿）。
+- **覆盖率**：llm.ts Lines 68/68=100%（Branch 93.33%）、useDialogA11y.ts Lines 30/30=100%（Branch 86.36%）；整体 93.71%→94.14%（Stmts）。
+- **如实披露**：剩余未覆盖 Branch 均为 DOM 组合态防御分支（如 shift+Tab 且焦点在非首尾元素），边际收益低，未硬造测试。
+- **验证**：五门禁真实退出码全 0——typecheck / test(202) / build / audit(0 漏洞) / frozen-lockfile。
 ## [1.0.12] - 2026-12-10
 
 补齐 App.vue 入口壳与演示文案路由的最后两块覆盖率洼地（evidence-first，模块级 mock 消除异步弹窗 teardown 竞态）：

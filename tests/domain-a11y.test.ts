@@ -200,6 +200,20 @@ describe("弹窗无障碍 useDialogA11y", () => {
     expect(closed).toBe(0);
   });
 
+  it("focusFirst：modal 引用为空时安全返回（不抛错）", async () => {
+    const NullModal = defineComponent({
+      setup() {
+        const modal = ref<HTMLElement | null>(null);
+        useDialogA11y(modal, () => {});
+        return () => h("div", "无 ref 容器");
+      },
+    });
+    const w = mount(NullModal, { attachTo: document.body });
+    await nextTick();
+    expect(() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }))).not.toThrow();
+    w.unmount();
+  });
+
   it("Tab 焦点陷阱：末尾回第一、开头 Shift+Tab 到末尾", async () => {
     const w = mount(makeDialog(() => {}), { attachTo: document.body });
     await nextTick();

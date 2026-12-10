@@ -90,4 +90,16 @@ describe("detectLocalModel — 探测与缓存", () => {
     const r = await detectLocalModel(true);
     expect(r).toBeNull();
   });
+  it("响应无正文流→network 错误（L64）", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, body: null } as unknown as Response);
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(chat(model("https://api.example.com/v1"), msgs)).rejects.toMatchObject({ kind: "network", message: "响应无正文流" });
+  });
+  it("demo 中断流式抛出 AbortError（L102）", async () => {
+    const ctrl = new AbortController();
+    const p = chat(model("https://api.example.com/v1", "demo"), msgs, { signal: ctrl.signal });
+    ctrl.abort();
+    await expect(p).rejects.toMatchObject({ name: "AbortError" });
+  });
+
 });
