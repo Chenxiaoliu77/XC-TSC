@@ -20,6 +20,7 @@
 10. [docs/09迭代路线图.md](docs/09迭代路线图.md) — v1.x 方向与长期不做清单
 11. [docs/10部署运维.md](docs/10部署运维.md) — 构建/静态部署/HTTPS/备份恢复/故障排查
 12. [CHANGELOG.md](CHANGELOG.md) — 版本变更记录
+13. [LICENSE](LICENSE) — GNU AGPL-3.0 许可证全文（协议口径见 README「许可证」段）
 
 ## F-xx 标识对照表
 

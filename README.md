@@ -73,4 +73,4 @@ Vue 3 + TypeScript + Vite + Pinia，无 UI 库，手写 CSS。运行时依赖仅
 
 ## 许可证
 
-参考项目 linshenkx/prompt-optimizer（AGPL-3.0）的空气与学习成果；本实现未引入其源码，文档取舍见 docs/00。
+本项目采用 GNU AGPL-3.0 许可证，全文见 [LICENSE](LICENSE)。参考项目 linshenkx/prompt-optimizer 同为 AGPL-3.0；本实现未引入其源码，文档取舍见 docs/00。

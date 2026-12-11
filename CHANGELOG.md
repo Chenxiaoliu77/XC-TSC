@@ -2,6 +2,15 @@
 
 本项目版本遵循语义化版本；以下记录按时间倒序，内容与 git 提交一一对应。
 
+## [1.0.16] - 2026-12-11
+
+兑现「执行全部建议」P1 缺口：补齐仓库自身许可证声明，消除架构纪律审查中唯一实质偏差。
+
+- **LICENSE**：新增仓库根目录 LICENSE，采用 GNU AGPL-3.0 全文（取自 SPDX 官方 license-list-data，236 行 / 34020 字节，关键条款 4/4 命中），与参考项目及 README 既有口径一致。
+- **README**：许可证段明确本项目采用 AGPL-3.0 并链接 LICENSE 全文。
+- **AGENTS.md**：文档阅读顺序纳入 LICENSE。
+- **说明**：协议选择承袭 README 已声明的 AGPL-3.0 口径，属默认延续而非新增决策；如需改为 MIT/Apache-2.0，替换 LICENSE 并同步 README 即可。
+
 ## [1.0.15] - 2026-12-11
 
 兑现上轮最优选择：把真浏览器七环冒烟固化为可复现集成测试（evidence-first，逐行取证 app.ts/optimizer.ts/llm.ts 契约后编写，真 node:http SSE 假服务 + 真 WebCrypto + 真 pinia store，不 vi.mock 生产逻辑）：
