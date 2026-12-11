@@ -32,3 +32,5 @@ jobs:
         run: pnpm run verify:logo
       - name: Verify theme contrast & coordinate system
         run: pnpm run verify:theme
+      - name: Verify docs consistency
+        run: pnpm run verify:docs

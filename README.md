@@ -66,6 +66,9 @@ pnpm run dev
 | `pnpm run dev` | 本地开发 |
 | `pnpm run typecheck` | 类型检查（NFR-5 门禁） |
 | `pnpm run test` | Vitest 单测 |
+| `pnpm run verify:logo` | logo 资产一致性校验 |
+| `pnpm run verify:theme` | 主题对比度与坐标系校验 |
+| `pnpm run verify:docs` | 跨文档口径一致性校验 |
 | `pnpm run build` | 构建静态产物到 `dist/` |
 | `pnpm run preview` | 预览构建产物 |
 

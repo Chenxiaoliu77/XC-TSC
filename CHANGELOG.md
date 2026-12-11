@@ -2,6 +2,16 @@
 
 本项目版本遵循语义化版本；以下记录按时间倒序，内容与 git 提交一一对应。
 
+## [1.0.25] - 2026-12-11
+
+将跨文档口径校验固化为零依赖门禁（兑现上轮全量审查列出的 P3 建议），防 docs/07 漂移同类问题复发。
+
+- 新增 `scripts/verify-docs.mjs`（零依赖 Node，45 项断言）：三核心文档「测试总用例数」口径一致 + ≥200 基线、F-01..F-12 在三文档齐全、README 相对链接全解析、CHANGELOG 版本连续无缺号、package.json 版本与顶部一致、CI 含 logo/theme/docs 门禁。局部计数（如「F-12 闭环 7 用例」）按紧邻前缀排除，避免误判。
+- 新增 `tests/docs-consistency.test.ts`（5 用例，测试自实现校验逻辑不 import 被测脚本）：口径一致/F 标识/链接/版本/门禁与 CI 缩进契约。
+- 接入 `verify:docs` 到 package.json + CI 第八道门禁；同步 AGENTS.md / docs/07 / docs/10 / README.md 门禁口径与 scripts 清单。
+- 负向实证：把 docs/07 用例数改为 227 → EXIT=1 精确报 `case counts consistent across docs (got 237,227)`，还原后 PASS。
+- 数据：用例 237→242（34 文件）；十门禁真实退出码全 0：TC / TST242 / BLD / AUD(0 漏洞) / FRZ / VLG / VTH / VD(45 项)。
+- 本轮源码逐字审查 crypto/llm/storage 三 service + 全项目遗留标记扫描（0 TODO / 0 debugger / 0 空 catch / 0 硬编码密钥），确认无新代码缺陷，不为凑数硬造测试。
 ## [1.0.24] - 2026-12-11
 
 全量审查收口：修复 docs/07 项目结构文档的历史同步遗漏，文档与代码口径重新对齐。
