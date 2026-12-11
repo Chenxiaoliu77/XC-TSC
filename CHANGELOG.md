@@ -2,6 +2,14 @@
 
 本项目版本遵循语义化版本；以下记录按时间倒序，内容与 git 提交一一对应。
 
+## [1.0.14] - 2026-12-11
+
+补进化三层评价的契约级断言（evidence-first：逐行取证 src/services/evolution.ts 124 行 + tests/evolution.test.ts 现有 7 用例，只补真实语义约束，非覆盖率刷分）：
+
+- **测试补强**：新增 tests/evolution-contract.test.ts（9 用例），断言证据上限 200 截断保最新、groupEvidence 空白过滤、三档 outcome/failureType（success/partial/quality-shortfall/discipline-drift）、confidence 与确定性正相关且下界=MIN_CONFIDENCE、weakTruth 真值优先绕过启发式误判、passesBidirectional 四条件逐个否决、minimalDiff 增量幂等不重复追加经验段、buildContract 空证据诚实回退。用例 202→211（30 文件全绿）。
+- **覆盖率口径诚实披露**：evolution.ts 本就 100% Lines，整体 Stmts 94.14% 与上轮持平；本轮价值在语义契约可信度（先评价再更新、底层优先、可证伪可逆）而非覆盖率数字。
+- **验证**：五门禁真实退出码全 0——typecheck / test(211) / build / audit(0 漏洞) / frozen-lockfile；覆盖率 COV=0（All files Stmts 94.14 / Branch 87.01 / Lines 96.63）。
+- **环境交接**：上轮「最优选择」真机 Ollama 端到端因环境消失无法执行——四路证据（tasklist 无进程、netstat 无本地 11434、curl /api/tags 空、ollama.exe 路径不存在）确认，按纪律不伪造真机截图，证据化交接待环境恢复后再验。
 ## [1.0.13] - 2026-12-10
 
 补齐本地模型探测与两处边界分支（evidence-first，逐行取证 llm.ts L123-153 / useDialogA11y.ts L13 / llm.ts L64,L102，全部为真实可执行分支，未碰防御性不可达兜底）：
