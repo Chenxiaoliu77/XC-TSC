@@ -2,6 +2,14 @@
 
 本项目版本遵循语义化版本；以下记录按时间倒序，内容与 git 提交一一对应。
 
+## [1.0.30] - 2026-12-11
+
+### 加固
+- 文心代理(server/proxy.mjs)分层审查加固：请求体 1MB 上限+超限 drain 防 reset、客户端断连 AbortController 取消上游、res.headersSent 保护、CORS 白名单、query 路径兼容、messages 非数组 400、背压 drain 等待、上游地址可配置(WENXIN_UPSTREAM)。
+- 新增 tests/proxy-hardening.test.ts（5 用例，真进程+假上游），负向实证注入旧 reset 缺陷后闸门 EXIT=1。
+- 假上游端到端冒烟 5/5 PASS（免真 key 免外网）；客户端断连后上游收到 close 实证取消生效。
+
+
 ## [1.0.29] - 2026-12-11
 
 - 演示模式由纯内置假数据升级为「文心真实代理优先 + 内置演示回退」：用户解禁 NFR-1 后新增零依赖 Node 代理（server/proxy.mjs，仅内置 http+fetch），凭据只在服务端环境变量 WENXIN_API_KEY，前端零配置、免登录、免用户自己的 key。
