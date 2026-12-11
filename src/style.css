@@ -1,7 +1,7 @@
 /* 全局样式 — docs/05界面设计.md 第 5 节视觉规范 */
 :root {
-  --primary: #4f6ef7;
-  --primary-bg: rgba(79, 110, 247, 0.1);
+  --primary: #4868f7;
+  --primary-bg: rgba(72, 104, 247, 0.1);
   --bg: #f5f7fa;
   --card: #ffffff;
   --border: #e2e8f0;
@@ -14,10 +14,10 @@
 }
 
 /* 五主题（2026-12-09 参考「维心AI提示词优化工具」，docs/00 第 14.2 节） */
-[data-theme="tech-blue"] { --primary: #3b82f6; --primary-bg: rgba(59, 130, 246, 0.1); }
-[data-theme="vibrant-orange"] { --primary: #f97316; --primary-bg: rgba(249, 115, 22, 0.12); }
-[data-theme="elegant-purple"] { --primary: #a855f7; --primary-bg: rgba(168, 85, 247, 0.1); }
-[data-theme="nature-green"] { --primary: #10b981; --primary-bg: rgba(16, 185, 129, 0.12); }
+[data-theme="tech-blue"] { --primary: #1c6ef5; --primary-bg: rgba(28, 110, 245, 0.1); }
+[data-theme="vibrant-orange"] { --primary: #c45305; --primary-bg: rgba(196, 83, 5, 0.12); }
+[data-theme="elegant-purple"] { --primary: #9f43f6; --primary-bg: rgba(159, 67, 246, 0.1); }
+[data-theme="nature-green"] { --primary: #0c865e; --primary-bg: rgba(12, 134, 94, 0.12); }
 [data-theme="classic-dark"] {
   --primary: #a1a1aa;
   --primary-bg: rgba(161, 161, 170, 0.12);

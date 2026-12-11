@@ -10,11 +10,11 @@ function block(marker: string) {
   if (i < 0) return {} as Record<string, string>;
   const open = css.indexOf("{", i), close = css.indexOf("}", open);
   const vars: Record<string, string> = {};
-  for (const line of css.slice(open + 1, close).split(NL)) {
-    const p = line.indexOf(":");
+  for (const decl of css.slice(open + 1, close).split(";")) {
+    const p = decl.indexOf(":");
     if (p < 0) continue;
-    const k = line.slice(0, p).trim();
-    if (k.startsWith("--")) vars[k] = line.slice(p + 1).trim().replace(";", "").trim();
+    const k = decl.slice(0, p).trim();
+    if (k.startsWith("--")) vars[k] = decl.slice(p + 1).trim();
   }
   return vars;
 }
@@ -60,8 +60,11 @@ describe("主题对比度 WCAG 独立断言", () => {
     expect(css.indexOf(".brand-logo { filter:")).toBeGreaterThanOrEqual(0);
     expect(css.indexOf(".unlock-logo { filter:")).toBeGreaterThanOrEqual(0);
   });
-  it("历史浅色按钮白字对比度未回退（下界锁定，仅披露不强制 AA）", () => {
-    const floors: Record<string, number> = { default: 4.28, "tech-blue": 3.68, "vibrant-orange": 2.80, "elegant-purple": 3.96, "nature-green": 2.54 };
-    for (const t of Object.keys(floors)) expect(contrast("#ffffff", blocks[t]["--primary"])).toBeGreaterThanOrEqual(floors[t] - 0.01);
+  it("全部浅色主题按钮白字/主色强制达 WCAG AA >=4.5", () => {
+    for (const t of THEMES.filter(x => x !== "classic-dark")) expect(contrast("#ffffff", blocks[t]["--primary"])).toBeGreaterThanOrEqual(4.5);
+  });
+  it("浅色主题主色锚点精确匹配（防静默回退到不达标色）", () => {
+    const anchors: Record<string, string> = { default: "#4868f7", "tech-blue": "#1c6ef5", "vibrant-orange": "#c45305", "elegant-purple": "#9f43f6", "nature-green": "#0c865e" };
+    for (const t of Object.keys(anchors)) expect(blocks[t]["--primary"]).toBe(anchors[t]);
   });
 });

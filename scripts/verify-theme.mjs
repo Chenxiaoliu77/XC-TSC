@@ -4,7 +4,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const NL = String.fromCharCode(10);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const css = fs.readFileSync(path.join(root, "src", "style.css"), "utf8");
 const appTs = fs.readFileSync(path.join(root, "src", "stores", "app.ts"), "utf8");
@@ -19,12 +18,12 @@ function block(marker) {
   const open = css.indexOf("{", i);
   const close = css.indexOf("}", open);
   const vars = {};
-  for (const line of css.slice(open + 1, close).split(NL)) {
-    const p = line.indexOf(":");
+  for (const decl of css.slice(open + 1, close).split(";")) {
+    const p = decl.indexOf(":");
     if (p < 0) continue;
-    const k = line.slice(0, p).trim();
+    const k = decl.slice(0, p).trim();
     if (!k.startsWith("--")) continue;
-    vars[k] = line.slice(p + 1).trim().replace(";", "").trim();
+    vars[k] = decl.slice(p + 1).trim();
   }
   return vars;
 }
@@ -78,11 +77,11 @@ check(css.indexOf("prefers-color-scheme") < 0, "no prefers-color-scheme (single 
 check(appTs.indexOf("removeAttribute(" + q + "data-theme" + q + ")") >= 0, "setTheme removes data-theme for default");
 check(appTs.indexOf("setAttribute(" + q + "data-theme" + q) >= 0, "setTheme sets data-theme for named theme");
 
-const BTN_FLOOR = { default: 4.28, "tech-blue": 3.68, "vibrant-orange": 2.80, "elegant-purple": 3.96, "nature-green": 2.54 };
-for (const t of Object.keys(BTN_FLOOR)) {
+// 全主题按钮白字/主色强制达 WCAG AA >=4.5（v1.0.22 修复历史浅色不达标；此行为真门禁，低于即退出码1）
+const BTN_AA = 4.5;
+for (const t of THEMES.filter(x => x !== "classic-dark")) {
   const c = contrast("#ffffff", blocks[t]["--primary"]);
-  if (c < 4.5) warnings.push(t + " button white-on-primary " + c.toFixed(2) + " < AA 4.5 (historical, not changed this round)");
-  check(c >= BTN_FLOOR[t] - 0.01, t + " button contrast not regressed >= " + BTN_FLOOR[t].toFixed(2) + " (now " + c.toFixed(2) + ")");
+  check(c >= BTN_AA, t + " button white-on-primary >= AA 4.5 (now " + c.toFixed(2) + ")");
 }
 
 console.log("=== Theme contrast & coordinate-system verification ===");

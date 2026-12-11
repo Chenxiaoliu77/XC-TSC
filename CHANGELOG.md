@@ -2,6 +2,15 @@
 
 本项目版本遵循语义化版本；以下记录按时间倒序，内容与 git 提交一一对应。
 
+## [1.0.22] - 2026-12-11
+
+兑现 v1.0.21 报告的最优选择：把 5 个浅色主题按钮白字/主色对比度修到 WCAG AA >=4.5:1，并把 verify-theme 的 WARN 升级为强制门禁。
+
+- **主色校准（路线 A：保留白字、色相不变微调明度）**：default #4F6EF7→#4868F7（4.57:1）、tech-blue #3B82F6→#1C6EF5（4.57）、vibrant-orange #F97316→#C45305（4.58）、elegant-purple #A855F7→#9F43F6（4.56）、nature-green #10B981→#0C865E（4.58）；对应 `--primary-bg` rgba 同步。路线 B 深字方案因 default 4.14 / elegant-purple 4.48 仍不达标且蓝紫观感割裂被否决。
+- **强制门禁**：`scripts/verify-theme.mjs` 删除 BTN_FLOOR/WARN 下界锁定，改为遍历全部浅色主题断言白字/主色 >= AA 4.5，低于即退出码 1；现 42 项断言 0 WARN。
+- **解析器同类脆弱性一并修净**：新增「浅色主色锚点精确匹配」用例时首跑失败——block() 原按行 split，单行多声明把 `--primary-bg` 串进 `--primary` 值；两处解析器（verify-theme.mjs 与 theme-contrast.test.ts）统一改按分号切声明，并清掉 verify-theme 无用的 NL 常量。
+- **测试固化**：`tests/theme-contrast.test.ts` 新增主色锚点断言，用例 235→236（33 文件）。九门禁真实退出码全 0：TC / TST236 / BLD / AUD(0 漏洞) / FRZ / VLG / VTH(42 项 0 WARN)。
+- **文档同步**：docs/05界面设计.md（6 主题色值 + 主色校准）、AGENTS.md / docs/10部署运维.md（236 用例 + 强制门禁口径）。
 ## [1.0.21] - 2026-12-11
 
 - **深色主题视觉回归固化**：新增 `scripts/verify-theme.mjs`（零依赖，42 项断言）——从 src/style.css 解析 6 主题色值变量，用 WCAG 公式断言全主题正文 text1/text2 对 bg >=4.5:1、classic-dark 覆盖全套 7 色且六色锚点精确匹配、按钮深字/浅底 >=4.5:1、无 prefers-color-scheme（单一 data-theme 坐标系）、logo 双入口宿主侧滤镜在位。
