@@ -2,6 +2,12 @@
 
 本项目版本遵循语义化版本；以下记录按时间倒序，内容与 git 提交一一对应。
 
+## [1.0.24] - 2026-12-11
+
+全量审查收口：修复 docs/07 项目结构文档的历史同步遗漏，文档与代码口径重新对齐。
+
+- docs/07：CI 步骤由旧的 5 步修正为七道门禁（install → typecheck → test → build → audit → logo → theme）；测试口径 227 → 33 文件 237 用例；scripts 清单补齐 preview / verify:theme；scripts/ 目录职责补齐 verify-theme.mjs；evolution.test.ts 用例数 6 → 7（取证源文件 it() 计数为 7）；章节标题「v1.3 增补」改为通用「增补能力归属」。
+- 全程 only change docs/07 + 本 CHANGELOG + package 版本；九门禁复核仍全绿（代码未变，文档一致性修复）。
 ## [1.0.23] - 2026-12-11
 
 兑现 v1.0.22 报告的最优选择：浏览器视觉冒烟闭合最后一块证据，并在取证中揪出并修掉一个真偏差。
