@@ -69,6 +69,7 @@ pnpm run dev
 | `pnpm run verify:logo` | logo 资产一致性校验 |
 | `pnpm run verify:theme` | 主题对比度与坐标系校验 |
 | `pnpm run verify:docs` | 跨文档口径一致性校验 |
+| `pnpm run verify:client-only` | NFR-1 产物层出网校验 |
 | `pnpm run build` | 构建静态产物到 `dist/` |
 | `pnpm run preview` | 预览构建产物 |
 

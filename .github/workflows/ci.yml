@@ -34,3 +34,5 @@ jobs:
         run: pnpm run verify:theme
       - name: Verify docs consistency
         run: pnpm run verify:docs
+      - name: Verify client-only (NFR-1 dist)
+        run: pnpm run verify:client-only

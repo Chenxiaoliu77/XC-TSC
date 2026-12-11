@@ -2,6 +2,15 @@
 
 本项目版本遵循语义化版本；以下记录按时间倒序，内容与 git 提交一一对应。
 
+## [1.0.26] - 2026-12-11
+
+自我批判闭环：把上轮误判为「无法代劳」的两项（CI 平台侧验证、NFR-1 产物层红线）用真命令闭合。
+
+- **CI 平台侧证伪**：上轮把「CI 第八门禁平台侧确认」列为本地无法代劳的 P3；本轮发现 gh CLI 未登录但仓库公开，用 web_fetch 查 GitHub Actions 公开页，dad65fd（v1.0.25 含第八门禁 verify:docs）状态 success，最近 25 次运行全绿。第八门禁已在平台侧真跑通过，上轮「无法代劳」结论不成立。
+- **NFR-1 产物层门禁（项目核心红线首次在构建产物层验证）**：新增 `scripts/verify-client-only.mjs`（零依赖，16 项断言）+ `tests/client-only.test.ts`（4 用例，测试自实现）：对 dist 静态取证——22 文件中 14 个文本文件 25 个 URL 全部落在白名单（用户自配端点/本地模型/W3C 命名空间/Vue 错误文档占位），零项目方出网；CSP 锁死 default-src self + script-src self + object-src none + base-uri self + connect-src self/http/https/ws/wss；产物 JS 无 axios/gtag/analytics/segment/sentry/mixpanel 遥测特征。
+- **负向实证**：往 dist JS 注入 `https://evil-tracker.example.com/collect` → verify:client-only EXIT=1 精确报出 offender，还原后 PASS。
+- 接入 verify:client-only 到 package.json + CI 第九道门禁；同步 AGENTS.md / docs/07 / docs/10 / README.md 至 246 用例与九门禁口径。
+- 数据：用例 242→246（35 文件）；十门禁真实退出码全 0（TC/TST246/BLD/AUD0/FRZ/VLG/VTH/VD45/VCO16）。
 ## [1.0.25] - 2026-12-11
 
 将跨文档口径校验固化为零依赖门禁（兑现上轮全量审查列出的 P3 建议），防 docs/07 漂移同类问题复发。
