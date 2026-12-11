@@ -20,6 +20,7 @@ const ALLOW = [
   "https://open.bigmodel.cn", "https://api.siliconflow.cn", "https://siliconflow.cn",
   "https://api.moonshot.cn", "https://platform.moonshot.cn",
   "https://generativelanguage.googleapis.com", "https://aistudio.google.com",
+  "https://qianfan.baidubce.com", "https://cloud.baidu.com",
   "https://lmstudio.ai", "https://ollama.com"
 ];
 const urlRe = /https?:\/\/[A-Za-z0-9._~:\/?#\[\]@!$&'()*+,;=%-]+/g;

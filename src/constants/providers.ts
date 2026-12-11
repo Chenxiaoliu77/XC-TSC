@@ -45,6 +45,13 @@ export const PROVIDERS: ProviderPreset[] = [
     docsUrl: "https://aistudio.google.com"
   },
   {
+    id: "wenxin",
+    name: "文心一言（OpenAI 兼容）",
+    baseURL: "https://qianfan.baidubce.com/v2",
+    models: ["ernie-4.0-8k-latest", "ernie-3.5-8k", "ernie-speed-128k"],
+    docsUrl: "https://cloud.baidu.com/product/wenxinworkshop"
+  },
+  {
     id: "lmstudio",
     name: "LM Studio 本地",
     baseURL: "http://localhost:1234/v1",

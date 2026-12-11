@@ -8,7 +8,7 @@
       <span class="spacer" />
       <div class="header-actions">
         <button class="btn ghost sm" :class="{ on: store.tab === tabs.optimize }" @click="store.tab = tabs.optimize">提示词优化</button>
-        <button class="btn primary sm" @click="store.openSettings()">{{ store.demoMode ? "无 AI 模型" : (store.activeModel ? store.activeModel.name : "无 AI 模型") }}</button>
+        <button class="btn primary sm" @click="store.openSettings()">{{ store.demoMode ? "文心一言体验版" : (store.activeModel ? store.activeModel.name : "无 AI 模型") }}</button>
       </div>
     </div>
   </header>
@@ -16,7 +16,7 @@
   <TabBar />
 
   <div class="guest-bar" v-if="store.guestMode">
-    <span>体验模式：无 AI 模型 + 内存数据，创建口令后可加密保存历史</span>
+    <span>体验模式：文心一言（体验版）+ 内存数据，创建口令后可加密保存历史</span>
     <button class="btn ghost sm" @click="store.exitGuest()">创建口令</button>
   </div>
 
