@@ -3,10 +3,27 @@
 // 加固项（分层审查）：请求体上限 / 客户端断连取消上游 / headersSent 保护 / CORS 白名单 / query 路径兼容。
 import http from "node:http";
 
+// 零依赖加载 server/.env（仅服务端，凭据不进前端/dist）
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+try {
+  const __dir = fileURLToPath(new URL(".", import.meta.url));
+  const envText = readFileSync(__dir + ".env", "utf8");
+  for (const line of envText.split(String.fromCharCode(10))) {
+    const t = line.trim();
+    if (!t || t.startsWith("#")) continue;
+    const eq = t.indexOf("=");
+    if (eq <= 0) continue;
+    const k = t.slice(0, eq).trim();
+    const v = t.slice(eq + 1).trim().replace(/^["']|["']$/g, "");
+    if (k && !(k in process.env)) process.env[k] = v;
+  }
+} catch { /* 无 .env 时依赖外部环境变量 */ }
+
 const PORT = Number(process.env.PORT || 8787);
 const WENXIN_KEY = process.env.WENXIN_API_KEY || process.env.WENXIN_ACCESS_TOKEN || "";
-const QIANFAN_URL = process.env.WENXIN_UPSTREAM || "https://qianfan.baidubce.com/v2/chat/completions"; // 可覆盖：私有化端点 / 本地假上游冒烟
-const MODEL = process.env.WENXIN_MODEL || "ernie-4.0-8k-latest";
+const UPSTREAM_URL = process.env.WENXIN_UPSTREAM || "https://open.bigmodel.cn/api/paas/v4/chat/completions"; // 默认智谱 GLM；可覆盖为任意 OpenAI 兼容端点 / 本地假上游冒烟
+const MODEL = process.env.WENXIN_MODEL || "glm-4-flash";
 const MAX_BODY = Number(process.env.PROXY_MAX_BODY || 1048576); // 1MB 上限，防 OOM
 const ALLOW_ORIGIN = process.env.PROXY_ALLOW_ORIGIN || ""; // 逗号分隔白名单；空=不回显 CORS（同源足够）
 
@@ -64,7 +81,7 @@ const server = http.createServer(async (req, res) => {
   let clientGone = false;
   res.on("close", () => { if (!res.writableFinished) { clientGone = true; ctrl.abort(); } });
   try {
-    const up = await fetch(QIANFAN_URL, {
+    const up = await fetch(UPSTREAM_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": "Bearer " + WENXIN_KEY },
       body: payload,

@@ -57,7 +57,7 @@
             >
               <option value="" disabled>选择AI模型</option>
               <option v-if="store.activeLocalName" value="local-auto">{{ store.activeLocalName }}（探测）</option>
-              <option value="demo">文心一言（体验版）</option>
+              <option value="demo">智谱 GLM（免费主力）</option>
               <option v-for="m in store.models" :key="m.id" :value="m.id">{{ m.name }}</option>
             </select>
           </div>

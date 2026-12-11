@@ -42,7 +42,7 @@
 ## 常用命令
 
 - `pnpm install` — 安装依赖
-- `pnpm run dev` — 本地开发（Vite）
+- `pnpm run dev` — 本地开发（`scripts/dev-all.mjs` 同时起智谱代理 + Vite；代理读 `server/.env`）
 - `pnpm run typecheck` — vue-tsc --noEmit 类型检查（**改动后必跑**，NFR-5 门禁）
 - `pnpm run test` — Vitest 4 单测（crypto/optimizer/storage/evolution/llm/store + 8 组件挂载 + store action 编排 + 加密往返/测试连接 + 规则域/无障碍/存储失败路径/历史导出链路/设置交互/主界面交互/规则进化交互/app分支与弹窗无障碍边界/入口壳逻辑/演示文案路由/本地模型探测与边界/进化三层评价契约断言/七环完整功能闭环集成/文心代理客户端 SSE 解析/logo 资产一致性/主题对比度 WCAG 独立断言 + 主题预览圆点一致性 + NFR-1 产物层出网取证，267 用例）
 - `pnpm run test:coverage` — 覆盖率报告（输出 coverage/，@vitest/coverage-v8）
@@ -55,7 +55,7 @@
 ## 硬性约束（改代码前必读）
 
 1. **NFR-1 纯客户端红线**：禁止引入后端/代理依赖；禁止新增任何出网地址（统计、字体、CDN 一律不加）；出网仅限用户自行配置的服务商 baseURL
-   - **例外（用户解禁）**：可选文心代理 server/proxy.mjs 为独立进程（仅 Node 内置模块），不进 dist 产物；演示模式经同源 /api/wenxin 走代理拿真实文心结果，未启动/未配凭据时自动回退内置演示。静态部署不依赖代理，verify:client-only 产物层红线不变。
+   - **例外（用户解禁）**：可选代理 server/proxy.mjs 为独立进程（仅 Node 内置模块），不进 dist 产物；默认态「智谱 GLM（免费主力）」经同源 /api/wenxin 走代理调用智谱 glm-4-flash（凭据在 gitignored 的 `server/.env`），未启动/未配凭据时自动回退内置演示。静态部署不依赖代理，verify:client-only 产物层红线不变。
 2. **模块边界**：services/ 不 import components/、stores/；constants/ 不 import services/（docs/02 第 4 节）
 3. **加密纪律**：明文密钥与历史只存在于内存（Pinia state）；落库必经 AES-GCM 加密（docs/03 第 2 节）
 4. **渲染安全**：模板/历史渲染用文本插值，禁止 v-html（docs/06 第 5 节）

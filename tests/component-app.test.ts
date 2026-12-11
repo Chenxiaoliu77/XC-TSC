@@ -132,7 +132,7 @@ describe("App.vue 入口壳真实逻辑补测", () => {
     s.tab = "guide";
     await w.find("a.brand").trigger("click");
     expect(s.tab).toBe("optimize");
-    await w.findAll("button").find((b:any)=>b.text().includes("无 AI 模型") || b.text().includes("模型"))!.trigger("click");
+    await w.findAll("button").find((b:any)=>b.text().includes("智谱 GLM") || b.text().includes("模型"))!.trigger("click");
     expect(os).toHaveBeenCalled();
     w.unmount();
   });

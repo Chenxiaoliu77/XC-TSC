@@ -147,7 +147,7 @@ describe("iterate 多轮迭代（F-02）", () => {
     await s.iterate("   ");
     expect(spy).toHaveBeenCalledWith("error", "请输入迭代需求");
     await s.iterate("再简洁");
-    expect(spy).toHaveBeenCalledWith("error", "请先在设置中配置模型，或选择「文心一言（体验版）」");
+    expect(spy).toHaveBeenCalledWith("error", "请先在设置中配置模型，或使用默认的「智谱 GLM（免费主力）」");
     expect(hits).toBe(0);
   });
 
@@ -182,7 +182,7 @@ describe("runCompare 对比测试（F-03）", () => {
     s.input = "原始";
     s.optimized = "优化";
     await s.runCompare("测试问题");
-    expect(spy).toHaveBeenCalledWith("error", "请先在设置中配置模型，或选择「文心一言（体验版）」");
+    expect(spy).toHaveBeenCalledWith("error", "请先在设置中配置模型，或使用默认的「智谱 GLM（免费主力）」");
     expect(hits).toBe(0);
   });
 

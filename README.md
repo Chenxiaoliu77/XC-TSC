@@ -33,7 +33,7 @@ pnpm install
 pnpm run dev
 ```
 
-打开终端显示的地址 → 首次进入创建保险库口令 → 设置里填入你的模型（名称 / baseURL / apiKey / modelId）→ 回到「提示词优化」输入提示词并点优化。没有模型也可点「演示模式」体验完整交互。
+打开终端显示的地址 → 默认即「智谱 GLM（免费主力）」，无需任何 Key 直接输入提示词点优化（`pnpm run dev` 已同时起代理；凭据放 `server/.env`）。也可首次进入创建保险库口令 → 设置里填入你自己的模型（名称 / baseURL / apiKey / modelId）→ 回到「提示词优化」点优化。
 
 ## 隐私与安全
 
@@ -63,7 +63,7 @@ pnpm run dev
 
 | 命令 | 用途 |
 | --- | --- |
-| `pnpm run dev` | 本地开发 |
+| `pnpm run dev` | 本地开发（同起智谱代理 + Vite） |
 | `pnpm run typecheck` | 类型检查（NFR-5 门禁） |
 | `pnpm run test` | Vitest 单测 |
 | `pnpm run verify:logo` | logo 资产一致性校验 |

@@ -21,7 +21,7 @@ export async function chatViaProxy(messages: ChatMessage[], options: ChatOptions
     res = await fetch(PROXY_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ model: "ernie-4.0-8k-latest", messages, stream: true }),
+      body: JSON.stringify({ model: "glm-4-flash", messages, stream: true }),
       signal: options.signal,
     });
   } catch {

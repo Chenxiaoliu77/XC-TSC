@@ -2,6 +2,20 @@
 
 本项目版本遵循语义化版本；以下记录按时间倒序，内容与 git 提交一一对应。
 
+## [1.0.32] - 2026-12-11
+
+### 变更
+- 默认态「文心一言（体验版）」升级为「智谱 GLM（免费主力）」：默认演示槽位改由服务端代理调用智谱 `glm-4-flash`，用户免填 Key、免登录；代理未启动时仍回退内置演示。
+- 新增 `server/.env` 零依赖加载（`server/proxy.mjs` 启动时读取，已 gitignore，不进 dist）。
+- 新增 `scripts/dev-all.mjs`：`pnpm run dev` 一条命令同时起代理与 Vite，Ctrl+C 一起退出。
+- 代理默认上游模型改 `glm-4-flash`；`src/services/proxyChat.ts` 请求体 model 同步。
+- 界面文案同步：顶栏按钮、体验条、先逛逛按钮、设置弹窗、模型下拉、使用指南提示。
+
+### 测试
+- `tests/store-actions.test.ts` / `tests/component-app.test.ts` 断言文案同步新默认名；用例数维持 267。
+
+### 文档
+- docs/05、docs/08、docs/10 同步默认态与启动方式（`pnpm run dev` 一条命令 + `server/.env`）。
 ## [1.0.31] - 2026-12-11
 
 ### 测试

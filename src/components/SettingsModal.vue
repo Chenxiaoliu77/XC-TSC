@@ -10,9 +10,9 @@
         <section class="demo-row">
           <label class="switch">
             <input type="checkbox" v-model="store.demoMode" />
-            <span>文心一言（体验版，无需连接 AI）</span>
+            <span>智谱 GLM（免费主力，无需你的 Key）</span>
           </label>
-          <p class="hint">默认状态。以文心一言体验版呈现，无需 API Key 与网络即可使用优化流程，输出为内置演示文案（非真实文心 API 请求）。</p>
+          <p class="hint">默认状态。由服务端代理调用智谱 GLM 免费模型，你无需填 Key；代理未启动时自动回退内置演示。</p>
         </section>
 
         <section class="section advanced">

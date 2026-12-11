@@ -73,7 +73,7 @@ export const useAppStore = defineStore("app", {
       if (state.demoMode) {
         return {
           id: "demo",
-          name: "文心一言（体验版）",
+          name: "智谱 GLM（免费主力）",
           baseURL: "",
           apiKey: "demo",
           modelId: "demo",
@@ -149,7 +149,7 @@ export const useAppStore = defineStore("app", {
     enterGuest() {
       this.guestMode = true;
       this.demoMode = true;
-      this.toast("info", "体验模式：文心一言（体验版）+ 内存数据，不落库");
+      this.toast("info", "智谱 GLM（免费主力）+ 内存数据，不落库");
     },
 
     exitGuest() {
@@ -415,7 +415,7 @@ export const useAppStore = defineStore("app", {
         return;
       }
       if (!model) {
-        this.toast("error", "请先在设置中配置模型，或选择「文心一言（体验版）」");
+        this.toast("error", "请先在设置中配置模型，或使用默认的「智谱 GLM（免费主力）」");
         return;
       }
       this.phase = "iterating";
@@ -471,7 +471,7 @@ export const useAppStore = defineStore("app", {
         return;
       }
       if (!model) {
-        this.toast("error", "请先在设置中配置模型，或选择「文心一言（体验版）」");
+        this.toast("error", "请先在设置中配置模型，或使用默认的「智谱 GLM（免费主力）」");
         return;
       }
       this.compareBusy = true;
