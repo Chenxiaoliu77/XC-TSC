@@ -1,7 +1,7 @@
 {
   "name": "prompt-workshop",
   "private": true,
-  "version": "1.0.20",
+  "version": "1.0.21",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "verify:logo": "node scripts/verify-logo.mjs"
+    "verify:logo": "node scripts/verify-logo.mjs",
+    "verify:theme": "node scripts/verify-theme.mjs"
   },
   "dependencies": {
     "pinia": "^2.2.6",

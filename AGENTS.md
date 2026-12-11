@@ -44,10 +44,11 @@
 - `pnpm install` — 安装依赖
 - `pnpm run dev` — 本地开发（Vite）
 - `pnpm run typecheck` — vue-tsc --noEmit 类型检查（**改动后必跑**，NFR-5 门禁）
-- `pnpm run test` — Vitest 4 单测（crypto/optimizer/storage/evolution/llm/store + 8 组件挂载 + store action 编排 + 加密往返/测试连接 + 规则域/无障碍/存储失败路径/历史导出链路/设置交互/主界面交互/规则进化交互/app分支与弹窗无障碍边界/入口壳逻辑/演示文案路由/本地模型探测与边界/进化三层评价契约断言/七环完整功能闭环集成/logo 资产一致性，227 用例）
+- `pnpm run test` — Vitest 4 单测（crypto/optimizer/storage/evolution/llm/store + 8 组件挂载 + store action 编排 + 加密往返/测试连接 + 规则域/无障碍/存储失败路径/历史导出链路/设置交互/主界面交互/规则进化交互/app分支与弹窗无障碍边界/入口壳逻辑/演示文案路由/本地模型探测与边界/进化三层评价契约断言/七环完整功能闭环集成/logo 资产一致性/主题对比度 WCAG 独立断言，235 用例）
 - `pnpm run test:coverage` — 覆盖率报告（输出 coverage/，@vitest/coverage-v8）
 - `pnpm run build` — 构建纯静态产物到 dist/
 - `pnpm run verify:logo` — 零依赖 logo 资产一致性校验（CI 第六道门禁，防主题坐标系假闭环回归）
+- `pnpm run verify:theme` — 零依赖主题对比度与坐标系校验（CI 第七道门禁，WCAG AA 断言 + 深色主题锚点 + 单一 data-theme 防线）
 
 ## 硬性约束（改代码前必读）
 
@@ -64,7 +65,7 @@ docs/07 第 3 节：组件 PascalCase 文件名 + `<script setup lang="ts">`；�
 
 ## 交付口径
 
-改动后必须运行 `pnpm run typecheck`、`pnpm run test`、`pnpm run build` 与 `pnpm run verify:logo` 并贴出结果作为证据；涉及界面的改动用浏览器冒烟验证后再宣告完成。
+改动后必须运行 `pnpm run typecheck`、`pnpm run test`、`pnpm run build`、`pnpm run verify:logo` 与 `pnpm run verify:theme` 并贴出结果作为证据；涉及界面的改动用浏览器冒烟验证后再宣告完成。
 
 ## Agent skills
 

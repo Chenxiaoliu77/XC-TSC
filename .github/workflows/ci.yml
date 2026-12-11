@@ -30,3 +30,5 @@ jobs:
         run: pnpm audit --audit-level=moderate
       - name: Verify logo assets
         run: pnpm run verify:logo
+      - name: Verify theme contrast & coordinate system
+        run: pnpm run verify:theme
