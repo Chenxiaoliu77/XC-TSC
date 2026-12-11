@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const css = fs.readFileSync(path.join(root, "src", "style.css"), "utf8");
 const appTs = fs.readFileSync(path.join(root, "src", "stores", "app.ts"), "utf8");
+const settingsVue = fs.readFileSync(path.join(root, "src", "components", "SettingsModal.vue"), "utf8");
 const ok = [];
 const errors = [];
 const warnings = [];
@@ -82,6 +83,18 @@ const BTN_AA = 4.5;
 for (const t of THEMES.filter(x => x !== "classic-dark")) {
   const c = contrast("#ffffff", blocks[t]["--primary"]);
   check(c >= BTN_AA, t + " button white-on-primary >= AA 4.5 (now " + c.toFixed(2) + ")");
+}
+
+// 主题预览圆点色必须与真实主色一致（v1.0.22 补盲区：承诺-行动一致性）
+for (const t of THEMES.filter(x => x !== "classic-dark")) {
+  const dotMarker = "[data-theme-dot=" + q + t + q + "] { background: ";
+  const di = settingsVue.indexOf(dotMarker);
+  check(di >= 0, "theme-dot present: " + t);
+  if (di >= 0) {
+    const seg = settingsVue.slice(di + dotMarker.length);
+    const dotColor = seg.slice(0, seg.indexOf(";")).trim();
+    check(dotColor === blocks[t]["--primary"], "theme-dot " + t + " = primary " + blocks[t]["--primary"] + " (dot " + dotColor + ")");
+  }
 }
 
 console.log("=== Theme contrast & coordinate-system verification ===");

@@ -2,6 +2,14 @@
 
 本项目版本遵循语义化版本；以下记录按时间倒序，内容与 git 提交一一对应。
 
+## [1.0.23] - 2026-12-11
+
+兑现 v1.0.22 报告的最优选择：浏览器视觉冒烟闭合最后一块证据，并在取证中揪出并修掉一个真偏差。
+
+- **视觉冒烟（真实证据）**：起 vite preview + headless Edge CDP，跨 tick 用 `getComputedStyle` 采样 6 主题 `.btn.primary` 真实渲染色，6/6 精确匹配主色锚点（default rgb(72,104,247)、tech-blue (28,110,245)、vibrant-orange (196,83,5)、elegant-purple (159,67,246)、nature-green (12,134,94)、classic-dark (161,161,170)）；6 张截图留档 `docs/theme-smoke-*.png`。中途遭遇同 tick 样式缓存假阴性与 CSS 过渡残余，均通过跨 tick + 禁用过渡的正当取证排除，未改断言迁就。
+- **真偏差修复（owner 意识）**：取证发现 `SettingsModal.vue:211-215` 主题预览圆点仍用旧色（#4f6ef7 等），与 style.css 新 AA 主色脱节（承诺-行动不一致，verify-theme 原 42 项未覆盖）。同步 5 个圆点色值，并把「圆点色=主色」纳入 verify-theme（42→52 项）与 tests/theme-contrast.test.ts（9→10 用例）双门禁；负向实证改回旧色即 EXIT=1 精确报错，还原后 PASS。
+- **数据**：用例 236→237（33 文件）；九门禁真实退出码全 0：TC / TST237(0 Unhandled) / BLD / AUD(0 漏洞) / FRZ / VLG / VTH(52 项 0 WARN)。
+- **文档同步**：AGENTS.md / docs/10 / package.json 版本 1.0.23。
 ## [1.0.22] - 2026-12-11
 
 兑现 v1.0.21 报告的最优选择：把 5 个浅色主题按钮白字/主色对比度修到 WCAG AA >=4.5:1，并把 verify-theme 的 WARN 升级为强制门禁。

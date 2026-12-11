@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const css = fs.readFileSync(path.resolve(process.cwd(), "src/style.css"), "utf8");
+const settingsVue = fs.readFileSync(path.resolve(process.cwd(), "src/components/SettingsModal.vue"), "utf8");
 const NL = String.fromCharCode(10);
 function block(marker: string) {
   const i = css.indexOf(marker);
@@ -66,5 +67,15 @@ describe("主题对比度 WCAG 独立断言", () => {
   it("浅色主题主色锚点精确匹配（防静默回退到不达标色）", () => {
     const anchors: Record<string, string> = { default: "#4868f7", "tech-blue": "#1c6ef5", "vibrant-orange": "#c45305", "elegant-purple": "#9f43f6", "nature-green": "#0c865e" };
     for (const t of Object.keys(anchors)) expect(blocks[t]["--primary"]).toBe(anchors[t]);
+  });
+  it("主题预览圆点色与真实主色一致（承诺-行动一致性）", () => {
+    const q = String.fromCharCode(34);
+    for (const t of THEMES.filter(x => x !== "classic-dark")) {
+      const dotMarker = "[data-theme-dot=" + q + t + q + "] { background: ";
+      const di = settingsVue.indexOf(dotMarker);
+      expect(di, "theme-dot present: " + t).toBeGreaterThanOrEqual(0);
+      const seg = settingsVue.slice(di + dotMarker.length);
+      expect(seg.slice(0, seg.indexOf(";")).trim(), "theme-dot " + t).toBe(blocks[t]["--primary"]);
+    }
   });
 });
