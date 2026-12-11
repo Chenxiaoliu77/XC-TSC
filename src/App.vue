@@ -2,6 +2,7 @@
   <header class="app-header">
     <div class="inner">
       <a class="brand" href="#" @click.prevent="store.tab = tabs.optimize">
+        <img class="brand-logo" :src="logoUrl" alt="提示词工坊 Logo" />
         <span class="brand-name">提示词工坊</span>
       </a>
       <span class="spacer" />
@@ -37,6 +38,7 @@
   <!-- 解锁遮罩：vault 未解锁时全屏拦截 -->
   <div class="mask" v-if="!store.unlocked && !store.guestMode">
     <div class="unlock">
+      <img class="unlock-logo" :src="logoUrl" alt="提示词工坊 Logo" />
       <h2>提示词工坊</h2>
       <p class="sub">本地加密保险库保护你的 API Key 与优化历史</p>
       <input
@@ -53,6 +55,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount, defineAsyncComponent } from "vue";
+import logoUrl from "./assets/logo.svg?url";
 import { useAppStore } from "./stores/app";
 import TabBar from "./components/TabBar.vue";
 import OptimizeView from "./components/OptimizeView.vue";
@@ -110,4 +113,5 @@ async function enter() {
 
 <style scoped>
 .app-main { flex: 1; }
+.unlock-logo { display: block; width: 64px; height: 64px; margin: 0 auto 8px; }
 </style>

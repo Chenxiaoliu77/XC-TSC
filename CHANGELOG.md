@@ -2,6 +2,15 @@
 
 本项目版本遵循语义化版本；以下记录按时间倒序，内容与 git 提交一一对应。
 
+## [1.0.18] - 2026-12-11
+
+把用户提供的鲸鱼 + “XC” 深蓝花体图片落地为跨平台图标资产并接入应用：
+
+- **图标资产**：桌面原图（2048×2048，白底）保真转透明背景，裁 ink bbox 留 6% padding，LANCZOS 生成 8 种尺寸 PNG、多尺寸 favicon.ico、maskable 图标；内嵌 PNG 的 `public/logo.svg` 带 `prefers-color-scheme: dark` 反相 filter（仅主题适配，不改原图几何与原色）。
+- **PWA / Web**：index.html 接入 svg favicon / ico fallback / apple-touch-icon / manifest.webmanifest / theme-color；manifest 仅声明浅色主题色（原图为单浅色设计，未擅自增加互补色）。
+- **界面接入**：App.vue 顶栏 brand 与解锁遮罩改用 `src/assets/logo.svg?url` 绑定（Vite 资源处理规避 jsdom 下绝对路径图标加载报错）；`style.css` 的 `.brand-logo` 由占位渐变方块改为 img 展示。
+- **验证**：SVG XML 解析通过（viewBox 0 0 192 192、data URI、dark media query 在位）；预览服务 HTML/SVG/HASHED_SVG/MANIFEST/ICO 全部 HTTP 200；浏览器可访问性树确认顶栏 `image "提示词工坊 Logo"` 渲染；五门禁真实退出码全 0（TC / TEST 218 / BLD / AUD 0 漏洞 / FRZ）。
+
 ## [1.0.17] - 2026-12-11
 
 延续「完整审查」口径，修正版本元数据一致性偏差：package.json 版本号长期停留脚手架默认的 1.0.0，与 CHANGELOG（1.0.16）及 git tag（v1.0.16）脱节。

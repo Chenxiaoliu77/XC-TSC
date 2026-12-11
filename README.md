@@ -3,6 +3,10 @@
 > 纯客户端 AI 提示词优化工具。一键优化 / 多轮迭代 / 对比测试 / 多模型管理 / 本地加密历史 / 规则自进化。
 > 无后端、无账号、无统计、无追踪：你的提示词、API 密钥与历史只留在这台设备上，出网仅发生在你主动配置的服务商。
 
+## 项目图标（Logo）
+
+项目图标由桌面上提供的鲸鱼 + “XC” 深蓝花体原图转化而来，保真保留原几何与原色，仅将纯白背景处理为透明：`public/logo.svg`（主题自适应，深色模式自动反相）、`public/logo.png`（透明 PNG 全尺寸）、`public/logo-192.png` / `logo-512.png` / `logo-maskable-512.png`（PWA）、`public/favicon.ico`（多尺寸）、`public/apple-touch-icon.png`（iOS）、`public/manifest.webmanifest`（PWA 清单）、`public/logo-source.png`（原始图备份）。应用顶栏与解锁页均已接入该图标。
+
 ![主界面](docs/f12-主界面-自动进化已发布.png)
 
 ## 功能
