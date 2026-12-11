@@ -49,6 +49,16 @@ function json(req, res, status, obj) {
 const server = http.createServer(async (req, res) => {
   const pathname = String(req.url || "").split("?")[0];
   if (req.method === "OPTIONS") { res.writeHead(204, corsHeaders(req)); res.end(); return; }
+  // 健康探针：前端静默探测代理是否就绪（不泄露任何凭据信息）
+  if (pathname === "/api/health") {
+    json(req, res, 200, {
+      ok: true,
+      upstream: UPSTREAM_URL.replace(/^https?:\/\//, "").split("/")[0],
+      model: MODEL,
+      hasCredential: Boolean(WENXIN_KEY),
+    });
+    return;
+  }
   if (pathname !== "/api/wenxin" || req.method !== "POST") {
     json(req, res, 404, { error: "not found" });
     return;

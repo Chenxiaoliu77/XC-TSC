@@ -3,31 +3,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { DOC_CASE_FILES, totalCaseCounts } from "./lib/doc-counts.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (f) => fs.readFileSync(path.join(root, f), "utf8");
 const ok = [], errors = [];
 function check(cond, msg) { (cond ? ok : errors).push(msg); }
 
-// 项目「测试总用例数」仅指声明式「<数字> 用例」；局部计数（如「F-12 闭环 7 用例」）按紧邻前缀排除。
-function totalCaseCounts(text) {
-  const out = new Set();
-  let pos = 0;
-  const needle = " 用例";
-  for (;;) {
-    const i = text.indexOf(needle, pos);
-    if (i < 0) break;
-    let j = i - 1;
-    while (j >= 0 && text.charAt(j) >= "0" && text.charAt(j) <= "9") j--;
-    const num = text.slice(j + 1, i).trim();
-    const nearby = text.slice(Math.max(0, j - 8), j);
-    if (nearby.indexOf("闭环") < 0 && num) out.add(num);
-    pos = i + needle.length;
-  }
-  return [...out];
-}
-
-const docCaseFiles = ["AGENTS.md", "docs/07项目结构.md", "docs/10部署运维.md"];
+const docCaseFiles = DOC_CASE_FILES;
 const seen = new Map();
 for (const f of docCaseFiles) {
   const c = totalCaseCounts(read(f));
@@ -82,7 +65,9 @@ const pkg = JSON.parse(read("package.json"));
 check(vers[0] === pkg.version, "package.json version " + pkg.version + " matches CHANGELOG top " + vers[0]);
 
 const ci = read(".github/workflows/ci.yml");
-check(ci.indexOf("verify:logo") >= 0 && ci.indexOf("verify:theme") >= 0, "CI includes logo+theme gates");
+for (const gate of ["verify:logo", "verify:theme", "verify:docs", "verify:client-only", "verify:test-count"]) {
+  check(ci.indexOf(gate) >= 0, "CI includes " + gate + " gate");
+}
 
 console.log("=== Docs consistency verification ===");
 for (const m of ok) console.log("PASS " + m);

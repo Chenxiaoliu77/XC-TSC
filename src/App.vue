@@ -16,7 +16,8 @@
   <TabBar />
 
   <div class="guest-bar" v-if="store.guestMode">
-    <span>智谱 GLM（免费主力）+ 内存数据，创建口令后可加密保存历史</span>
+    <span v-if="store.proxyReady === false">⚠ 代理未启动，将回退内置演示文案；运行 <code>pnpm run dev</code> 可启用智谱真模型</span>
+    <span v-else>智谱 GLM（免费主力）+ 会话级暂存（刷新不丢，关标签即清）；创建口令后可长期加密保存历史</span>
     <button class="btn ghost sm" @click="store.exitGuest()">创建口令</button>
   </div>
 
@@ -48,7 +49,7 @@
         @keyup.enter="enter"
       />
       <button class="btn primary" @click="enter">{{ store.vaultExists ? btnUnlock : btnCreate }}</button>
-      <button class="btn ghost guest-btn" @click="store.enterGuest()">先逛逛（智谱 GLM 免费主力，数据不保存）</button>
+      <button class="btn ghost guest-btn" @click="store.enterGuest()">先逛逛（智谱 GLM 免费主力，关标签即清）</button>
     </div>
   </div>
 </template>
@@ -90,7 +91,13 @@ function onKeydown(e: KeyboardEvent) {
   if (store.ruleModalOpen) { store.closeRuleModal(); return; }
   if (store.settingsOpen) { store.closeSettings(); return; }
 }
-onMounted(() => window.addEventListener("keydown", onKeydown));
+onMounted(() => {
+  window.addEventListener("keydown", onKeydown);
+  // 访客态草稿恢复：刷新不丢，关标签即清（不进 Vault、不进 localStorage）
+  store.restoreGuestOnBoot();
+  // 静默探测代理就绪态：不可用时不阻断，仅在体验条提示将回退内置演示
+  store.probeProxyOnBoot();
+});
 onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
 
 async function enter() {

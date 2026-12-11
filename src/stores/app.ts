@@ -2,6 +2,8 @@
 import { defineStore } from "pinia";
 import type { CompareResult, CustomRule, EvolutionAuditEntry, EvolutionEvidence, HistoryItem, Iteration, ModelConfig, TabName, VaultData } from "../types";
 import { decryptVault, eraseVault, hasVault, loadRaw, saveVault, vaultSizeBytes } from "../services/storage";
+import { clearGuestSession, restoreGuestSession, saveGuestSession } from "../services/guestSession";
+import { probeProxy } from "../services/proxyChat";
 import { decryptJSON, deriveKey, encryptJSON } from "../services/crypto";
 import { chat, detectLocalModel, LlmError } from "../services/llm";
 import { buildCompareMessages, buildIterateMessages, buildOptimizeMessages } from "../services/optimizer";
@@ -24,6 +26,10 @@ export const useAppStore = defineStore("app", {
     unlocked: false,
     // 访客模式：未创建/解锁保险库时先体验（数据仅内存，不落库）
     guestMode: false,
+    // 访客草稿已从 sessionStorage 恢复（刷新不丢，关标签即清）
+    guestRestored: false,
+    // 代理就绪态：null=未探测/无法判断，true=就绪，false=不可用（回退演示）
+    proxyReady: null as boolean | null,
     // 对比测试中断控制器（P3）
     compareAbort: null as AbortController | null,
     _key: null as CryptoKey | null,
@@ -142,6 +148,8 @@ export const useAppStore = defineStore("app", {
       this.unlocked = true;
       this.demoMode = false;
       this.guestMode = false;
+      this.guestRestored = false;
+      clearGuestSession();
       this.toast("success", "已创建加密保险库");
     },
 
@@ -149,12 +157,54 @@ export const useAppStore = defineStore("app", {
     enterGuest() {
       this.guestMode = true;
       this.demoMode = true;
-      this.toast("info", "智谱 GLM（免费主力）+ 内存数据，不落库");
+      // 访客态不进 Vault，但把界面草稿写进 sessionStorage：刷新不丢，关标签即清
+      this.guestRestored = true;
+      // 立刻落一份草稿（哪怕为空）：保证刷新后仍在访客态，不被解锁遮罩打断
+      this.syncGuestDraft();
+      this.toast("info", "智谱 GLM（免费主力）+ 会话级暂存，关标签即清");
+    },
+
+    /** 刷新后恢复访客草稿（App 挂载时调用；已解锁 Vault 时不介入） */
+    restoreGuestOnBoot() {
+      if (this.unlocked || this.guestRestored) return;
+      const s = restoreGuestSession();
+      if (!s || !s.guestMode) return;
+      this.guestMode = true;
+      this.demoMode = true;
+      this.guestRestored = true;
+      this.input = s.input;
+      this.optimized = s.optimized;
+      if (s.ruleId) this.ruleId = s.ruleId;
+      this.iterations = s.iterations;
+      this.history = s.history;
+      this.phase = s.optimized ? "done" : "idle";
+      if (s.history.length) this.toast("info", "已恢复上次会话的 " + s.history.length + " 条记录（关标签即清）");
+    },
+
+    /** 启动时静默探测代理就绪态（不阻塞界面，失败静默） */
+    async probeProxyOnBoot() {
+      const ok = await probeProxy();
+      this.proxyReady = ok;
+    },
+
+    /** 把访客态当前草稿写回 sessionStorage（仅在 guestMode 生效） */
+    syncGuestDraft() {
+      if (!this.guestMode) return;
+      saveGuestSession({
+        guestMode: true,
+        input: this.input,
+        optimized: this.optimized,
+        ruleId: this.ruleId,
+        iterations: [...this.iterations],
+        history: this.history,
+      });
     },
 
     exitGuest() {
       this.guestMode = false;
       this.demoMode = false;
+      this.guestRestored = false;
+      clearGuestSession();
       this.optimized = "";
       this.iterations = [];
       this.history = [];
@@ -400,6 +450,7 @@ export const useAppStore = defineStore("app", {
       if (this.history.length > HISTORY_LIMIT) {
         this.history = this.history.slice(0, HISTORY_LIMIT);
       }
+      this.syncGuestDraft();
       await this.persistSafe();
     },
 
@@ -443,7 +494,8 @@ export const useAppStore = defineStore("app", {
           this.history[idx].optimized = result;
           this.history[idx].iterations = [...this.iterations];
         }
-        await this.persistSafe();
+        this.syncGuestDraft();
+      await this.persistSafe();
         this.toast("success", "第 " + round + " 轮迭代完成");
       } catch (e) {
         iterWriter.flush();
@@ -520,11 +572,13 @@ export const useAppStore = defineStore("app", {
 
     async deleteHistory(id: string) {
       this.history = this.history.filter((h) => h.id !== id);
+      this.syncGuestDraft();
       await this.persistSafe();
     },
 
     async clearHistory() {
       this.history = [];
+      this.syncGuestDraft();
       await this.persistSafe();
       this.toast("success", "历史已清空");
     },

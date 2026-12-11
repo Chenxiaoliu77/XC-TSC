@@ -2,6 +2,29 @@
 
 本项目版本遵循语义化版本；以下记录按时间倒序，内容与 git 提交一一对应。
 
+## [1.0.33] - 2026-12-11
+
+### 新增
+- **P1 访客态会话暂存**：新增 `src/services/guestSession.ts`，访客态界面草稿写入 `sessionStorage`（键 `pw_guest_session_v1`）——刷新不丢、关标签即由浏览器销毁；不进 Vault、不写 localStorage。`store.restoreGuestOnBoot()` / `syncGuestDraft()` / `exitGuest` / `createVault` 四点收口，已解锁 Vault 时恢复逻辑直接返回（加密态隔离）。
+- **P2 配置示例**：新增 `server/.env.example`（键名与 `proxy.mjs` 实际读取的 `WENXIN_API_KEY` / `WENXIN_MODEL` / `WENXIN_UPSTREAM` / `PORT` / `PROXY_ALLOW_ORIGIN` / `PROXY_MAX_BODY` 对齐）。
+- **P3 代理健康探针**：`server/proxy.mjs` 新增 `GET /api/health`，只返回 `{ok, upstream主机名, model, hasCredential}`；前端 `probeProxy()` 启动时静默探测，`store.proxyReady` 为 false 时访客条提示「⚠ 代理未启动」。
+- **P4 用例数真值门禁**：新增 `scripts/verify-test-count.mjs`（CI 第十道门禁）+ `scripts/lib/doc-counts.mjs`（与 `verify-docs` 共用口径提取，消除双份实现漂移）；`pnpm run test:count` 产出 `.test-report.json`，门禁用真实 vitest 结果核对三文档声明用例数与测试文件数。
+
+### 修复
+- `server/proxy.mjs` 健康路由初版误用未定义标识符 `API_KEY`（会抛 ReferenceError）→ 改为 `WENXIN_KEY`；`node --check` 通过。
+- **访客态刷新丢态**：`enterGuest()` 原先只在保存历史/迭代时才写草稿，用户点了「先逛逛」但没输入就刷新，会掉回解锁遮罩 → 改为 `enterGuest` 立即落一份草稿，刷新后仍停留访客态（浏览器冒烟实证）。
+- **代理探测误报**：`probeProxy()` 原先对任何 `!res.ok` 都返回 false（含 404 旧版代理），导致误显「代理未启动」→ 改为 404/非 2xx 返回 null（无法判断），仅网络层异常才返回 false。
+- **测试并发确定性**：曾出现一次 12 文件 suite 级失败、用例全跳过（211/282），形态为加载阶段失败而非断言失败；`vite.config.ts` 显式 `maxWorkers: 8` + `hookTimeout: 30000` + `testTimeout: 20000`，改后连跑 11 轮全绿（8.46s/轮）。
+- `verify-docs.mjs` 原先只校验三文档彼此一致、不核对真实测试数（口径漂移盲区）→ 现由 `verify:test-count` 补齐，且 `verify-docs` 的 CI 门禁覆盖检查从 2 项扩到 5 项。
+
+### 测试
+- 新增 `tests/guest-session.test.ts`（11 用例）：草稿往返/未写入/结构损坏/非法 JSON/清空/不写 localStorage + store 侧同步、刷新恢复、加密态隔离、退出清空、非访客不污染。
+- 新增 `tests/proxy-health.test.ts`（4 用例，真进程 + 假上游）：就绪返回 ok+hasCredential 且不泄露 Key 原文、上游只暴露主机名不暴露路径、无凭据时 hasCredential=false 而 ok=true、未知路径仍 404。
+- 用例数 267 → 283（41 文件）。测试文件数门禁用 `testResults.length`（vitest JSON 的 `numTotalTestSuites` 是 describe 块数，非文件数）。
+
+### 文档
+- docs/05（先逛逛文案 + 代理未就绪提示）、docs/06（访客 sessionStorage 隐私口径与加密态隔离）、docs/07（文件树补 guestSession/proxyChat/.env.example/新脚本 + CI 十道门禁）、docs/08（先逛逛刷新不丢 + /api/health 说明）、docs/10（命令与 CI 链）、AGENTS.md（命令 + 交付口径 + 用例数）同步。
+
 ## [1.0.32] - 2026-12-11
 
 ### 变更
@@ -12,7 +35,7 @@
 - 界面文案同步：顶栏按钮、体验条、先逛逛按钮、设置弹窗、模型下拉、使用指南提示。
 
 ### 测试
-- `tests/store-actions.test.ts` / `tests/component-app.test.ts` 断言文案同步新默认名；用例数维持 267。
+- `tests/store-actions.test.ts` / `tests/component-app.test.ts` 断言文案同步新默认名；用例数维持 267（该版本时点）。
 
 ### 文档
 - docs/05、docs/08、docs/10 同步默认态与启动方式（`pnpm run dev` 一条命令 + `server/.env`）。

@@ -1,7 +1,7 @@
 {
   "name": "prompt-workshop",
   "private": true,
-  "version": "1.0.32",
+  "version": "1.0.33",
   "type": "module",
   "scripts": {
     "dev": "node scripts/dev-all.mjs",
@@ -14,7 +14,9 @@
     "verify:theme": "node scripts/verify-theme.mjs",
     "verify:docs": "node scripts/verify-docs.mjs",
     "verify:client-only": "node scripts/verify-client-only.mjs",
-    "proxy": "node server/proxy.mjs"
+    "proxy": "node server/proxy.mjs",
+    "test:count": "vitest run --reporter=default --reporter=json --outputFile=.test-report.json",
+    "verify:test-count": "node scripts/verify-test-count.mjs"
   },
   "dependencies": {
     "pinia": "^2.2.6",

@@ -22,8 +22,8 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Typecheck
         run: pnpm run typecheck
-      - name: Unit tests
-        run: pnpm run test
+      - name: Unit tests (with JSON report)
+        run: pnpm run test:count
       - name: Build
         run: pnpm run build
       - name: Dependency audit
@@ -36,3 +36,5 @@ jobs:
         run: pnpm run verify:docs
       - name: Verify client-only (NFR-1 dist)
         run: pnpm run verify:client-only
+      - name: Verify test count truth (docs vs real vitest)
+        run: pnpm run verify:test-count

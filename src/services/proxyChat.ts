@@ -12,6 +12,27 @@ export const proxyEnabled =
   env.VITE_WENXIN_PROXY !== "0";
 
 /**
+ * 静默探测代理是否就绪（GET /api/health，不发送任何凭据）。
+ * 返回 null 表示无法判断（测试环境 / 网络异常），false 表示代理不可用。
+ */
+export async function probeProxy(): Promise<boolean | null> {
+  if (!proxyEnabled) return null;
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 2500);
+    const res = await fetch(PROXY_URL.replace(/\/api\/wenxin$/, "/api/health"), { signal: ctrl.signal });
+    clearTimeout(timer);
+    // 404 = 代理在跑但没有 health 端点（旧版本进程），无法判断就绪态 → null，不误报「未启动」
+    if (!res.ok) return null;
+    const box = (await res.json()) as { ok?: boolean; hasCredential?: boolean };
+    return box.ok === true && box.hasCredential === true;
+  } catch {
+    // 网络层失败（连接被拒/DNS/超时）才是「确实连不上」→ false
+    return false;
+  }
+}
+
+/**
  * 经代理调用文心，流式吐出。
  * 返回 null 表示代理不可用/无凭据/失败，调用方回退内置演示。
  */
