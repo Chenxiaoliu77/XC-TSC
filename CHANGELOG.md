@@ -2,6 +2,13 @@
 
 本项目版本遵循语义化版本；以下记录按时间倒序，内容与 git 提交一一对应。
 
+## [1.0.15] - 2026-12-11
+
+兑现上轮最优选择：把真浏览器七环冒烟固化为可复现集成测试（evidence-first，逐行取证 app.ts/optimizer.ts/llm.ts 契约后编写，真 node:http SSE 假服务 + 真 WebCrypto + 真 pinia store，不 vi.mock 生产逻辑）：
+
+- **测试补强**：新增 tests/e2e-full-flow.test.ts（7 用例），一条链贯穿「建库→测试连接→一键优化（占位符逐字保留+自动入库+证据捕获）→对比测试（原始/优化两侧分别发请求）→加密导出（pwenc 信封+明文零泄露）→清空→导入恢复→篡改 salt 拒绝（SaltMismatch）」；含一次 session 走完 1→7 的全链串跑。用例 211→218（31 文件全绿）。
+- **价值**：此前七环靠手工真浏览器验证，碎片单测只覆盖单点；本轮把整机能跑变成一条命令可复现的门禁，消除「有真证据但无自动化」断层。
+- **验证**：五门禁真实退出码全 0——typecheck / test(218) / build(JS 150.13 kB) / audit(0 漏洞) / frozen-lockfile。
 ## [1.0.14] - 2026-12-11
 
 补进化三层评价的契约级断言（evidence-first：逐行取证 src/services/evolution.ts 124 行 + tests/evolution.test.ts 现有 7 用例，只补真实语义约束，非覆盖率刷分）：
