@@ -2,11 +2,19 @@
 
 本项目版本遵循语义化版本；以下记录按时间倒序，内容与 git 提交一一对应。
 
+## [1.0.19] - 2026-12-11
+
+修正深色主题下 Logo 主题适配的坐标系错位：上一版把反相 filter 内嵌在 `logo.svg` 的 `prefers-color-scheme` 媒体查询里，但应用主题由 `app.ts` 在 `<html>` 上设 `data-theme` 属性驱动；img 引入的 SVG 是隔离文档，读不到宿主 `data-theme`，切「经典黑」根本不触发——属假闭环。
+
+- **SVG 去媒体查询**：`public/logo.svg` 与 `src/assets/logo.svg` 删除 `prefers-color-scheme: dark` 样式块，回归纯图形，消除双坐标系冲突；清理生成脚本遗留的多余引号。
+- **宿主 CSS 驱动**：`src/style.css` 为 `[data-theme="classic-dark"] .brand-logo` 与 `.unlock-logo` 加 `filter: invert(1) hue-rotate(180deg) grayscale(1) brightness(3) contrast(1.4)`，与应用主题机制同坐标系。
+- **真机验证**：预览服务切「经典黑」后截图取样，logo 像素 RGB(103,103,105) / 背景 RGB(28,28,31)，对比度约 3.0:1 达 WCAG 非文本图形下限，鲸鱼轮廓清晰可见。
+- **文档同步**：README logo 段与本节如实反映真实机制；package.json 版本升至 1.0.19。
 ## [1.0.18] - 2026-12-11
 
 把用户提供的鲸鱼 + “XC” 深蓝花体图片落地为跨平台图标资产并接入应用：
 
-- **图标资产**：桌面原图（2048×2048，白底）保真转透明背景，裁 ink bbox 留 6% padding，LANCZOS 生成 8 种尺寸 PNG、多尺寸 favicon.ico、maskable 图标；内嵌 PNG 的 `public/logo.svg` 带 `prefers-color-scheme: dark` 反相 filter（仅主题适配，不改原图几何与原色）。
+- **图标资产**：桌面原图（2048×2048，白底）保真转透明背景，裁 ink bbox 留 6% padding，LANCZOS 生成 8 种尺寸 PNG、多尺寸 favicon.ico、maskable 图标；内嵌 PNG 的 `public/logo.svg` 为纯图形（不改原图几何与原色）；深色适配后续修订为宿主 CSS 驱动，见 1.0.19。
 - **PWA / Web**：index.html 接入 svg favicon / ico fallback / apple-touch-icon / manifest.webmanifest / theme-color；manifest 仅声明浅色主题色（原图为单浅色设计，未擅自增加互补色）。
 - **界面接入**：App.vue 顶栏 brand 与解锁遮罩改用 `src/assets/logo.svg?url` 绑定（Vite 资源处理规避 jsdom 下绝对路径图标加载报错）；`style.css` 的 `.brand-logo` 由占位渐变方块改为 img 展示。
 - **验证**：SVG XML 解析通过（viewBox 0 0 192 192、data URI、dark media query 在位）；预览服务 HTML/SVG/HASHED_SVG/MANIFEST/ICO 全部 HTTP 200；浏览器可访问性树确认顶栏 `image "提示词工坊 Logo"` 渲染；五门禁真实退出码全 0（TC / TEST 218 / BLD / AUD 0 漏洞 / FRZ）。

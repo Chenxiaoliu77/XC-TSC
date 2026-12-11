@@ -30,6 +30,9 @@
 }
 
 [data-theme="classic-dark"] .btn.primary { color: #18181b; }
+/* logo 主题适配：SVG 是隔离文档读不到宿主 data-theme，由宿主侧 filter 驱动反相；与 app.ts:110 主题机制同一坐标系 */
+[data-theme="classic-dark"] .brand-logo { filter: invert(1) hue-rotate(180deg) grayscale(1) brightness(3) contrast(1.4); }
+[data-theme="classic-dark"] .unlock-logo { filter: invert(1) hue-rotate(180deg) grayscale(1) brightness(3) contrast(1.4); }
 
 * { box-sizing: border-box; }
 

@@ -5,7 +5,7 @@
 
 ## 项目图标（Logo）
 
-项目图标由桌面上提供的鲸鱼 + “XC” 深蓝花体原图转化而来，保真保留原几何与原色，仅将纯白背景处理为透明：`public/logo.svg`（主题自适应，深色模式自动反相）、`public/logo.png`（透明 PNG 全尺寸）、`public/logo-192.png` / `logo-512.png` / `logo-maskable-512.png`（PWA）、`public/favicon.ico`（多尺寸）、`public/apple-touch-icon.png`（iOS）、`public/manifest.webmanifest`（PWA 清单）、`public/logo-source.png`（原始图备份）。应用顶栏与解锁页均已接入该图标。
+项目图标由桌面上提供的鲸鱼 + “XC” 深蓝花体原图转化而来，保真保留原几何与原色，仅将纯白背景处理为透明：`public/logo.svg`（纯图形；深色主题由宿主 CSS `[data-theme="classic-dark"]` filter 反相，与 app.ts 主题机制同坐标系）、`public/logo.png`（透明 PNG 全尺寸）、`public/logo-192.png` / `logo-512.png` / `logo-maskable-512.png`（PWA）、`public/favicon.ico`（多尺寸）、`public/apple-touch-icon.png`（iOS）、`public/manifest.webmanifest`（PWA 清单）、`public/logo-source.png`（原始图备份）。应用顶栏与解锁页均已接入该图标。
 
 ![主界面](docs/f12-主界面-自动进化已发布.png)
 
