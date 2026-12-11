@@ -1,6 +1,7 @@
 // LLM 请求执行 — docs/04 第 1/3 节（OpenAI 兼容 /chat/completions + SSE 流式 + 错误分级）
 import type { ChatMessage, ChatOptions, ModelConfig } from "../types";
 import { demoAnswerFor } from "../constants/demoAnswers";
+import { chatViaProxy, proxyEnabled } from "./proxyChat";
 
 interface ChatCompletionChunkChoiceDelta {
   content?: string;
@@ -152,9 +153,16 @@ export async function detectLocalModel(force = false): Promise<LocalModelInfo | 
   return null;
 }
 
-/** 统一入口：model.apiKey === "demo" 时走演示分支（docs/04 第 1 节 ③④） */
+/**
+ * 统一入口：model.apiKey === "demo" 时走「文心真实代理优先 + 内置演示回退」（用户解禁 NFR-1 后变更）。
+ * 代理未启用（测试环境/VITE_WENXIN_PROXY=0）或未配置凭据时自动回退内置演示。
+ */
 export async function chat(model: ModelConfig, messages: ChatMessage[], options: ChatOptions = {}): Promise<string> {
   if (model.apiKey === "demo") {
+    if (proxyEnabled && !options.signal?.aborted) {
+      const real = await chatViaProxy(messages, options);
+      if (real !== null) return real;
+    }
     return chatDemo(model, messages, options);
   }
   return chatReal(model, messages, options);

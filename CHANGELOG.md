@@ -2,6 +2,12 @@
 
 本项目版本遵循语义化版本；以下记录按时间倒序，内容与 git 提交一一对应。
 
+## [1.0.29] - 2026-12-11
+
+- 演示模式由纯内置假数据升级为「文心真实代理优先 + 内置演示回退」：用户解禁 NFR-1 后新增零依赖 Node 代理（server/proxy.mjs，仅内置 http+fetch），凭据只在服务端环境变量 WENXIN_API_KEY，前端零配置、免登录、免用户自己的 key。
+- 前端新增 src/services/proxyChat.ts（同源 POST /api/wenxin + SSE 流式解析），vite.config.ts 加 /api 开发代理；代理未启用（测试环境 / VITE_WENXIN_PROXY=0）或未配凭据时自动回退内置演示，现有 demo 契约 100% 保留。
+- 真启动健康检查：假凭据打真实 qianfan 端点返回结构化 401 invalid_iam_token，证明 URL/协议/鉴权头正确，填入真实 key 即可流式。新增 6 条代理 SSE 契约测试（254→260 用例）。
+- docs/07 文件树补 server/proxy.mjs 与 proxyChat.ts；docs/10 部署运维补代理启动说明；AGENTS.md NFR-1 增可选代理例外（代理为可选增值进程，不进 dist 产物，纯静态部署仍成立）。
 ## [1.0.28] - 2026-12-11
 
 - 接入文心一言为 OpenAI 兼容预设（千帆 qianfan.baidubce.com/v2，ERNIE 4.0/3.5），复用现有 fetch+SSE 流式链路，无后端、无新增依赖。
