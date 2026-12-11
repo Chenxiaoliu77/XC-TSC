@@ -28,3 +28,5 @@ jobs:
         run: pnpm run build
       - name: Dependency audit
         run: pnpm audit --audit-level=moderate
+      - name: Verify logo assets
+        run: pnpm run verify:logo

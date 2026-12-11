@@ -2,6 +2,14 @@
 
 本项目版本遵循语义化版本；以下记录按时间倒序，内容与 git 提交一一对应。
 
+## [1.0.20] - 2026-12-11
+
+把上一轮靠人工真机发现的 logo 主题坐标系假闭环，固化为自动化机制闸门：
+
+- **校验脚本**：新增 `scripts/verify-logo.mjs`（零 Node 依赖，守 NFR-1 依赖最小集），31 项断言覆盖源图 sha 锚点、public/src 双 SVG 一致、**SVG 无 prefers-color-scheme**（核心防线，直接堵死坐标系错位回归）、viewBox/data URI、5 类 PNG 尺寸、ico 结构、manifest 主题色/图标、index.html 集成点。
+- **测试固化**：新增 `tests/logo-assets.test.ts`（9 用例）复用同一批锚点，`pnpm run test` 本地即覆盖；用例 218→227。
+- **CI 第六道门禁**：`pnpm run verify:logo` 挂入 `.github/workflows/ci.yml` 与 package.json scripts；负向测试实测注入 media-query 后退出码 1 并精确报错，还原后 PASS——闸门有效性有证据。
+- **文档同步**：AGENTS.md / docs/07 / docs/10 / package.json 版本 1.0.20 全口径拉齐（含修正 docs/07 遗留的「91 用例」旧数）。
 ## [1.0.19] - 2026-12-11
 
 修正深色主题下 Logo 主题适配的坐标系错位：上一版把反相 filter 内嵌在 `logo.svg` 的 `prefers-color-scheme` 媒体查询里，但应用主题由 `app.ts` 在 `<html>` 上设 `data-theme` 属性驱动；img 引入的 SVG 是隔离文档，读不到宿主 `data-theme`，切「经典黑」根本不触发——属假闭环。
