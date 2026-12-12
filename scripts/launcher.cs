@@ -20,13 +20,34 @@ class Launcher {
             }
         }
 
-        try {
-            Process.Start(new ProcessStartInfo("explorer.exe", "http://127.0.0.1:5173/"));
-        } catch (Exception) {
-            try { Process.Start(new ProcessStartInfo("http://127.0.0.1:5173/") { UseShellExecute = true }); } catch (Exception) { }
-        }
+        OpenBrowser("http://127.0.0.1:5173/");
     }
 
+    static void OpenBrowser(string url) {
+        try {
+            ProcessStartInfo psi = new ProcessStartInfo();
+            psi.FileName = url;
+            psi.UseShellExecute = true;
+            Process.Start(psi);
+            return;
+        } catch (Exception) { }
+        string[] browsers = {
+            "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+            "C:/Program Files/Google/Chrome/Application/chrome.exe"
+        };
+        foreach (string b in browsers) {
+            if (File.Exists(b)) {
+                try {
+                    ProcessStartInfo p2 = new ProcessStartInfo();
+                    p2.FileName = b;
+                    p2.Arguments = url;
+                    p2.UseShellExecute = false;
+                    Process.Start(p2);
+                    return;
+                } catch (Exception) { }
+            }
+        }
+    }
     static bool IsPortOpen(int port) {
         try {
             using (TcpClient c = new TcpClient()) {
