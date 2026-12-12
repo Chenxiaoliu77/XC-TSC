@@ -29,3 +29,5 @@ Thumbs.db
 .dsh-vision-router/
 .agent-teams/
 .graphlint/
+
+launcher-debug.log

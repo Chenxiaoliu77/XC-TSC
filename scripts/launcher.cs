@@ -24,30 +24,33 @@ class Launcher {
     }
 
     static void OpenBrowser(string url) {
-        try {
-            ProcessStartInfo psi = new ProcessStartInfo();
-            psi.FileName = url;
-            psi.UseShellExecute = true;
-            Process.Start(psi);
-            return;
-        } catch (Exception) { }
+        string q = ((char)34).ToString();
+        string profile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "XC-TSC-BrowserProfile");
         string[] browsers = {
             "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-            "C:/Program Files/Google/Chrome/Application/chrome.exe"
+            "C:/Program Files/Microsoft/Edge/Application/msedge.exe",
+            "C:/Program Files/Google/Chrome/Application/chrome.exe",
+            "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe"
         };
         foreach (string b in browsers) {
-            if (File.Exists(b)) {
-                try {
-                    ProcessStartInfo p2 = new ProcessStartInfo();
-                    p2.FileName = b;
-                    p2.Arguments = url;
-                    p2.UseShellExecute = false;
-                    Process.Start(p2);
-                    return;
-                } catch (Exception) { }
-            }
+            if (!File.Exists(b)) continue;
+            try {
+                ProcessStartInfo psi = new ProcessStartInfo();
+                psi.FileName = b;
+                psi.Arguments = "--user-data-dir=" + q + profile + q + " --no-first-run --no-default-browser-check --new-window " + url;
+                psi.UseShellExecute = false;
+                Process.Start(psi);
+                return;
+            } catch (Exception) { }
         }
+        try {
+            ProcessStartInfo p = new ProcessStartInfo();
+            p.FileName = url;
+            p.UseShellExecute = true;
+            Process.Start(p);
+        } catch (Exception) { }
     }
+
     static bool IsPortOpen(int port) {
         try {
             using (TcpClient c = new TcpClient()) {
