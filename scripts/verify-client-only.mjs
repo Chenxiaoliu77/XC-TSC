@@ -41,9 +41,17 @@ for (const f of text) {
   const urls = [...new Set(t.match(urlRe) || [])];
   urlCount += urls.length;
   for (const u of urls) {
-    if (ALLOW.some(a => u.indexOf(a) === 0)) continue;
+    const host = (u.match(/^https?:\/\/([^\/?#]+)/) || [])[1] || "";
+    // M1: hostname 精确匹配（含端口），拒绝 api.deepseek.com.attacker.evil 这类后缀伪装
+    if (ALLOW.some(a => { const ah = (a.match(/^https?:\/\/([^\/?#]+)/) || [])[1] || ""; return host === ah; })) continue;
     offenders.push(f + " -> " + u);
   }
+}
+// M1 负向自测：后缀伪装域名必须被判 offender（防前缀匹配回归）
+const ALLOW_HOSTS = ALLOW.map(a => (a.match(/^https?:\/\/([^\/?#]+)/) || [])[1] || "");
+for (const spoof of ["https://api.deepseek.com.attacker.evil/collect", "https://open.bigmodel.cn.evil.io/x"]) {
+  const h = (spoof.match(/^https?:\/\/([^\/?#]+)/) || [])[1] || "";
+  check(ALLOW_HOSTS.indexOf(h) < 0, "M1 negative: spoof domain rejected (" + h + ")");
 }
 check(offenders.length === 0, "no project-side egress URLs in dist" + (offenders.length ? " (offenders: " + offenders.slice(0, 8).join(" | ") + ")" : ""));
 

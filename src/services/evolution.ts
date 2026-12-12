@@ -78,7 +78,7 @@ export function buildContract(ruleId: string, signal: EvolutionSignal): Evolutio
     proposedChange: "基于聚合证据强化结构/占位符纪律（最小追加，不整体重生）",
     expectedFix: "后续优化结果的确定性检查通过率提升",
     possibleHarm: "过度约束导致创意类提示词多样性下降",
-    bidirectionalTest: "双向下滑即回滚：确定性通过率或 rubric 低于基线即恢复旧 systemPrompt",
+    bidirectionalTest: "本地静态一致性护栏：新版本须保留占位符纪律且 id/group 不变、基线质量为正（非模型级双向调用；模型级双向比对列入路线图）",
   };
 }
 
@@ -108,7 +108,7 @@ export function shouldEvolve(list: EvolutionEvidence[], ruleId: string): boolean
   return groupEvidence(list, ruleId).length >= EVOLUTION_THRESHOLD;
 }
 
-/** 双向测试：canary 必须不破坏占位符纪律，且入口稳定（可逆契约） */
+/** 本地静态双向一致性护栏（非模型级双向调用）：canary 必须不破坏占位符纪律，且入口稳定（可逆契约） */
 export function passesBidirectional(canary: CustomRule, base: CustomRule, baselineQuality: number): boolean {
   const discipline = canary.systemPrompt.includes(PLACEHOLDER_DISCIPLINE);
   return discipline && canary.id === base.id && canary.group === base.group && baselineQuality > 0;

@@ -13,16 +13,18 @@ import TabBar from "../src/components/TabBar.vue";
 import { useAppStore } from "../src/stores/app";
 
 describe("GuideView 静态文案（F-08）", () => {
-  it("渲染完整八节指南与安全说明", () => {
+  it("渲染完整十节指南与安全说明", () => {
     const w = mount(GuideView);
     const t = w.text();
     expect(t).toContain("使用指南");
-    for (const key of ["配置模型", "优化提示词", "多轮迭代", "对比测试", "数据安全说明", "模板库", "最佳实践建议", "注意事项"]) {
+    for (const key of ["配置模型", "优化提示词", "多轮迭代", "对比测试", "数据安全说明", "模板库", "最佳实践建议", "优化规则说明", "常见问题", "注意事项"]) {
       expect(t).toContain(key);
     }
     expect(t).toContain("AES-GCM-256");
     expect(t).toContain("纯客户端架构");
     expect(t).toContain("{{变量名}}"); // v-pre 占位符原样渲染
+    expect(t).toContain("12 个内置模板"); // L2: 模板数如实
+    expect(t).toContain("可选"); // L2: 代理例外口径
   });
 });
 

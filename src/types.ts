@@ -148,7 +148,7 @@ export interface EvolutionAuditEntry {
   id: string;
   ruleId: string;
   at: number;
-  action: "canary" | "rollback";
+  action: "canary" | "rollback" | "skip";
   reason: string;
   contract: EvolutionContract;
   signal: EvolutionSignal;

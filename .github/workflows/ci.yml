@@ -24,6 +24,8 @@ jobs:
         run: pnpm run typecheck
       - name: Unit tests (with JSON report)
         run: pnpm run test:count
+      - name: Coverage thresholds (M2)
+        run: pnpm run test:coverage
       - name: Build
         run: pnpm run build
       - name: Dependency audit

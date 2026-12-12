@@ -31,7 +31,9 @@ export default defineConfig({
       reporter: ["text", "html", "lcov"],
       reportsDirectory: "coverage",
       include: ["src/**/*.ts", "src/**/*.vue"],
-      exclude: ["src/env.d.ts", "src/main.ts", "src/**/*.d.ts"]
+      exclude: ["src/env.d.ts", "src/main.ts", "src/**/*.d.ts"],
+      // M2: 覆盖率阈值门禁，防质量回归（services lines 约 94.75%，留足余量）
+      thresholds: { lines: 85, statements: 80 }
     }
   }
 });

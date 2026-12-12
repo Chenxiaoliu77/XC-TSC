@@ -20,6 +20,10 @@ if (!fs.existsSync(reportPath)) {
 const rep = JSON.parse(fs.readFileSync(reportPath, "utf8"));
 const real = Number(rep.numTotalTests);
 check(Number.isFinite(real) && real > 0, "vitest report has a positive numTotalTests (got " + rep.numTotalTests + ")");
+// H1 真值门禁：不能只看「数达标」，必须确认这次运行真的全绿（否则失败用例会被假绿掩盖）
+check(rep.success === true, "vitest report success === true (got " + rep.success + ")");
+check(Number(rep.numFailedTests) === 0, "vitest report numFailedTests === 0 (got " + rep.numFailedTests + ")");
+check(Number(rep.numPassedTests) === real, "vitest report numPassedTests === numTotalTests (got " + rep.numPassedTests + "/" + real + ")");
 
 for (const f of DOC_CASE_FILES) {
   const c = totalCaseCounts(read(f));

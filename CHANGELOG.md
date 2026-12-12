@@ -2,6 +2,22 @@
 
 本项目版本遵循语义化版本；以下记录按时间倒序，内容与 git 提交一一对应。
 
+## [1.0.34] - 2026-12-12
+
+### 修复（五原则审查 11 条全量闭环）
+- **H1 真值门禁**：`verify-test-count` 从「只验用例数」升级为验 `success===true` / `numFailedTests===0` / `numPassedTests===numTotalTests`；假报告负向自测 EXIT=1，真报告 ALL PASS 11 checks。
+- **H2 F-12 口径**：文档与契约文本统一为「本地静态双向一致性护栏」（占位符纪律/id/group/基线质量），明确非模型级双向调用；模型级双向比对列入路线图。
+- **M1 白名单绕过**：`verify-client-only` 与单测白名单由前缀匹配改 hostname 精确匹配，拒绝 `api.deepseek.com.attacker.evil` 类后缀伪装；门禁 16→18 checks。
+- **M2 覆盖率门禁**：`vite.config.ts` 加 `thresholds: {lines:85, statements:80}`；CI 加 `test:coverage` 步骤，`verify-docs` 校验该门禁存在。
+- **M3/M4 文档口径**：docs/07 文件树修正（补 demoAnswers/theme/evolution.ts，删重复 services 段与错误 src/tests 路径）；AGENTS/README F-11/F-12 实现位置改到 `stores/domains/rules.ts`，README 补 docs/10 链接，`verify-docs` 加 docs/00..10 全覆盖校验。
+- **M5/L2 使用指南**：应用内指南 8→10 节（补「优化规则说明」「常见问题」），模板数 8→12 如实，补可选代理口径；FAQ 裸 `{{变量}}` 改 `v-pre` 消除 TS2339。
+- **L1 进化失败清理**：`EvolutionAuditEntry.action` 加 `skip`；自动进化重试耗尽后清残余证据并重置 retries，避免下次重复评价与审计单调增长。
+- **L3 Node 基线**：package.json 加 `engines: node >=20 <25`；AGENTS/docs/07/docs/10 固化 Node24 基线（Node26 jsdom31 假阳性）。
+- **L4 代理例外口径**：docs/01 NFR-1 与 docs/06 补注用户已解禁的可选独立代理 `server/proxy.mjs` 例外。
+
+### 门禁
+- 十一道门禁全绿：typecheck / test(283/41) / coverage(lines≥85,statements≥80) / build / audit(0 漏洞) / logo(31) / theme(52) / docs(51) / client-only(18) / test-count-truth(11)。
+
 ## [1.0.33] - 2026-12-11
 
 ### 新增

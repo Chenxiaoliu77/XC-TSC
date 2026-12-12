@@ -112,7 +112,7 @@ describe("规则域层未覆盖分支（F-11/F-12）", () => {
     } finally { vi.useRealTimers(); }
   });
 
-  it("自动进化重试超限回滚：retries 2→3 写 rollback 审计", async () => {
+  it("自动进化重试超限跳过：retries 2→3→0 写 skip 审计并清理残余证据", async () => {
     const s = useAppStore();
     await addFakeModel(s);
     const rid = OPTIMIZE_RULES[0].id;
@@ -121,10 +121,11 @@ describe("规则域层未覆盖分支（F-11/F-12）", () => {
     s.customRules.push(corruptRule(rid));
     const r = await s.evolveRuleAutomatically(rid);
     expect(r).toBeNull();
-    expect(s.evolutionRetries[rid]).toBe(3);
+    expect(s.evolutionRetries[rid]).toBe(0);
     expect(s.evolutionAudit.length).toBe(1);
-    expect(s.evolutionAudit[0].action).toBe("rollback");
+    expect(s.evolutionAudit[0].action).toBe("skip");
     expect(s.evolutionAudit[0].reason).toContain("重试 3 次");
+    expect(s.evolutionEvidence.filter((ev) => ev.ruleId === rid)).toHaveLength(0);
     expect(s.autoEvolving).toBe("");
   });
 });

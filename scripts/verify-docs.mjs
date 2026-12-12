@@ -44,6 +44,14 @@ for (;;) {
 }
 check(broken.length === 0, "README relative links all resolve" + (broken.length ? " (broken: " + broken.join(",") + ")" : ""));
 
+// M4 增强：README 文档清单须覆盖 docs/00..docs/10 共 11 项（防漏列 docs/10 复发）
+const missingDocs = [];
+for (let i = 0; i <= 10; i++) {
+  const needle = "](" + "docs/" + (i < 10 ? "0" : "") + i;
+  if (rd.indexOf(needle) < 0) missingDocs.push("docs/" + (i < 10 ? "0" : "") + i);
+}
+check(missingDocs.length === 0, "README doc index covers docs/00..docs/10" + (missingDocs.length ? " (missing " + missingDocs.join(",") + ")" : ""));
+
 const cl = read("CHANGELOG.md");
 const vers = [];
 pos = 0;
@@ -65,7 +73,7 @@ const pkg = JSON.parse(read("package.json"));
 check(vers[0] === pkg.version, "package.json version " + pkg.version + " matches CHANGELOG top " + vers[0]);
 
 const ci = read(".github/workflows/ci.yml");
-for (const gate of ["verify:logo", "verify:theme", "verify:docs", "verify:client-only", "verify:test-count"]) {
+for (const gate of ["verify:logo", "verify:theme", "verify:docs", "verify:client-only", "verify:test-count", "test:coverage"]) {
   check(ci.indexOf(gate) >= 0, "CI includes " + gate + " gate");
 }
 

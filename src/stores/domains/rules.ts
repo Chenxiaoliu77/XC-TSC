@@ -142,10 +142,13 @@ export const ruleDomain = {
         return null;
       }
       this.evolutionAudit = [...this.evolutionAudit, {
-        id: uid(), ruleId, at: Date.now(), action: "rollback",
+        id: uid(), ruleId, at: Date.now(), action: "skip",
         reason: "canary 未通过（重试 " + tries + " 次）：" + ((e as Error).message ?? String(e)),
         contract: buildContract(ruleId, before.signal), signal: before.signal,
       }];
+      // L1: 失败耗尽后清理本规则残余证据并重置重试计数，避免下次优化重复评价、审计单调增长
+      this.evolutionEvidence = this.evolutionEvidence.filter((ev) => ev.ruleId !== ruleId);
+      this.evolutionRetries = { ...this.evolutionRetries, [ruleId]: 0 };
       await this.persistSafe();
       return null;
     } finally {

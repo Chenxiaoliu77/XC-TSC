@@ -36,14 +36,16 @@
 | F-08 | 使用指南 | src/components/GuideView.vue（文案源 = docs/08） |
 | F-09 | 输入辅助 | OptimizeView.vue（字数/复制/清空/示例载入） |
 | F-10 | 流式输出 | src/services/llm.ts（SSE 解析 + AbortController 中断） |
-| F-11 | 规则进化 | src/components/RuleModal.vue + src/stores/app.ts（evolveRule）+ src/constants/templates.ts（权威框架规则） |
-| F-12 | 自动进化闭环 | src/services/evolution.ts（纯逻辑）+ src/stores/app.ts（evolveRuleAutomatically / 证据捕获）+ types.ts（EvolutionEvidence/Audit） |
+| F-11 | 规则进化 | src/components/RuleModal.vue + src/stores/domains/rules.ts:51（evolveRule 定义，app.ts 混入调用）+ src/constants/templates.ts（权威框架规则） |
+| F-12 | 自动进化闭环 | src/services/evolution.ts（纯逻辑）+ src/stores/domains/rules.ts:98（evolveRuleAutomatically 定义，app.ts 混入调用并捕获证据）+ src/types.ts（EvolutionEvidence/Audit） |
 
 ## 常用命令
 
 - `pnpm install` — 安装依赖
 - `pnpm run dev` — 本地开发（`scripts/dev-all.mjs` 同时起智谱代理 + Vite；代理读 `server/.env`）
 - `pnpm run typecheck` — vue-tsc --noEmit 类型检查（**改动后必跑**，NFR-5 门禁）
+
+> **Node 基线**：测试与全部门禁须在 Node 24（`.github/workflows/ci.yml` 固定 node-version:24）下运行；本地 Node 26 会因 jsdom 31 的 localStorage/sessionStorage 差异产生假阳性（20/283 误报）。
 - `pnpm run test` — Vitest 4 单测（crypto/optimizer/storage/evolution/llm/store + 8 组件挂载 + store action 编排 + 加密往返/测试连接 + 规则域/无障碍/存储失败路径/历史导出链路/设置交互/主界面交互/规则进化交互/app分支与弹窗无障碍边界/入口壳逻辑/演示文案路由/本地模型探测与边界/进化三层评价契约断言/七环完整功能闭环集成/文心代理客户端 SSE 解析/logo 资产一致性/主题对比度 WCAG 独立断言 + 主题预览圆点一致性 + NFR-1 产物层出网取证，283 用例）
 - `pnpm run test:coverage` — 覆盖率报告（输出 coverage/，@vitest/coverage-v8）
 - `pnpm run build` — 构建纯静态产物到 dist/
