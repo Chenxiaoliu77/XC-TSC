@@ -20,24 +20,20 @@ class Launcher {
             }
         }
 
-        OpenBrowser("http://127.0.0.1:5173/");
-    }
-
-    static void OpenBrowser(string url) {
-        string q = ((char)34).ToString();
-        string profile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "XC-TSC-BrowserProfile");
-        string[] browsers = {
-            "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-            "C:/Program Files/Microsoft/Edge/Application/msedge.exe",
-            "C:/Program Files/Google/Chrome/Application/chrome.exe",
-            "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe"
+        string url = "http://127.0.0.1:5173/";
+        // Prefer the browsers actually installed/used on this machine. A fresh window
+        // is more likely to surface above other apps than a background tab handoff.
+        string[] browsers = new string[] {
+            "D:/360\u6781\u901F\u6D4F\u89C8\u5668X\u4E0B\u8F7D/360ChromeX/Chrome/Application/360ChromeX.exe",
+            "C:/Users/Administrator/AppData/Local/Google/Chrome/Bin/Google Chrome.exe",
+            "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
         };
         foreach (string b in browsers) {
             if (!File.Exists(b)) continue;
             try {
                 ProcessStartInfo psi = new ProcessStartInfo();
                 psi.FileName = b;
-                psi.Arguments = "--user-data-dir=" + q + profile + q + " --no-first-run --no-default-browser-check --new-window " + url;
+                psi.Arguments = "--new-window " + url;
                 psi.UseShellExecute = false;
                 Process.Start(psi);
                 return;
