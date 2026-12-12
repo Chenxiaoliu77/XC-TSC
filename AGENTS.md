@@ -87,3 +87,7 @@ The five canonical triage roles use their default label strings: needs-triage, n
 ### Domain docs
 
 This repo uses the single-context layout: one root-level GLOSSARY.md (created lazily on the first real term) plus docs/adr/ for architecture decisions; no GLOSSARY-MAP.md and no per-context glossaries. See `docs/agents/domain.md`.
+
+### Review-to-fix SOP
+
+执行「全部建议 + 五原则审查」类任务时按 docs/agents/review-to-fix-sop.md 的「核实基线→建 todo→逐条落地→负向自测→全门禁复跑→精确提交」流程闭环。

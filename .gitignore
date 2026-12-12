@@ -27,3 +27,5 @@ Thumbs.db
 # 会话本地记忆（非项目文件）
 .dsh-project-memory/
 .dsh-vision-router/
+.agent-teams/
+.graphlint/
